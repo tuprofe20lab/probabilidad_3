@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="data:,">
+    <title>TuProfe20 Lab · Posibilidades II</title>
+
+    <!-- Tailwind CSS, React 18, ReactDOM y Babel -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- KaTeX para fórmulas matemáticas nítidas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+        html, body { margin: 0; padding: 0; background: #0a0322; }
+        body { font-family: 'Nunito', sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; color: #fff; }
+        button { user-select: none; -webkit-user-select: none; }
+        /* Tipografía fluida: crece en pizarra 1080p / 4K y nunca baja de 14 px */
+        html { font-size: clamp(14px, min(calc(5px + 0.83vw), calc(3px + 1.75vh)), 40px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        html, body { max-width: 100%; overflow-x: hidden; }
+        /* Botones táctiles: mínimo 44 × 44 px en todos los dispositivos */
+        button { min-height: 44px; min-width: 44px; }
+
+        /* Fondo neón principal */
+        .app-bg {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 0, 170, 0.35), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.30), transparent 40%),
+                radial-gradient(circle at 70% 92%, rgba(198, 255, 0, 0.16), transparent 42%),
+                linear-gradient(135deg, #0a0322 0%, #1b0a52 45%, #33084f 100%);
+        }
+        .blob { position: absolute; width: 42vmax; height: 42vmax; border-radius: 9999px; filter: blur(90px); opacity: 0.24; animation: blobMove 20s ease-in-out infinite; }
+        @keyframes blobMove { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(6vw,-4vh) scale(1.1); } 66% { transform: translate(-5vw,5vh) scale(0.92); } }
+
+        .neon-text { background: linear-gradient(90deg, #00f0ff, #ff3df2, #ffe600); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .neon-text-big { background: linear-gradient(90deg, #00f0ff 0%, #ff3df2 40%, #ff9a00 70%, #c6ff00 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; filter: drop-shadow(0 0 18px rgba(255, 61, 242, 0.45)); }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        @keyframes floatUp { 0% { transform: translateY(105vh) rotate(0deg); } 100% { transform: translateY(-110vh) rotate(360deg); } }
+        @keyframes slideInRight { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+        @keyframes fadeUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes robotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes robotThinkTilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+        @keyframes robotJump { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } }
+        @keyframes robotTalkArmL { 0%, 100% { transform: rotate(45deg); } 50% { transform: rotate(95deg); } }
+        @keyframes robotTalkArmR { 0%, 100% { transform: rotate(-45deg); } 50% { transform: rotate(-95deg); } }
+        @keyframes confettiExplosion { 0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; } }
+        @keyframes finalGlowNeon { 0%, 100% { box-shadow: 0 0 10px rgba(16,185,129,0.45); } 50% { box-shadow: 0 0 28px rgba(198,255,0,0.9); } }
+        @keyframes neonPulse { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255,61,242,0.6)); } 50% { filter: drop-shadow(0 0 10px rgba(255,61,242,1)); } }
+        @keyframes cardFlip { 0% { transform: rotateY(90deg) scale(0.8); } 100% { transform: rotateY(0deg) scale(1); } }
+        @keyframes coinSpin { 0% { transform: rotateY(0deg) translateY(0); } 50% { transform: rotateY(900deg) translateY(-18px); } 100% { transform: rotateY(1800deg) translateY(0); } }
+        @keyframes ballDrop { 0% { transform: translateY(-40px) scale(0.4); opacity: 0; } 60% { transform: translateY(6px) scale(1.1); opacity: 1; } 100% { transform: translateY(0) scale(1); } }
+        @keyframes drawDash { from { stroke-dashoffset: var(--len, 600); } to { stroke-dashoffset: 0; } }
+        @keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+        .animate-floatUp { animation: floatUp linear infinite; }
+        .animate-slideInRight { animation: slideInRight 0.3s ease-out forwards; }
+        .animate-popIn { animation: popIn 0.45s cubic-bezier(.2,.9,.3,1.3) both; }
+        .animate-fadeUp { animation: fadeUp 0.35s ease-out both; }
+        .animate-robotFloat { animation: robotFloat 3s ease-in-out infinite; }
+        .animate-robotThinkTilt { animation: robotThinkTilt 2s ease-in-out infinite; }
+        .animate-robotJump { animation: robotJump 1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .animate-robotTalkArmL { animation: robotTalkArmL 0.6s ease-in-out infinite; }
+        .animate-robotTalkArmR { animation: robotTalkArmR 0.6s ease-in-out infinite 0.1s; }
+        .animate-confettiExplosion { animation: confettiExplosion 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .animate-finalGlowNeon { animation: finalGlowNeon 1.6s ease-in-out infinite; }
+        .animate-neonPulse { animation: neonPulse 1.4s ease-in-out infinite; }
+        .animate-cardFlip { animation: cardFlip 0.5s ease-out both; }
+        .animate-coinSpin { animation: coinSpin 1.1s ease-out both; }
+        .animate-ballDrop { animation: ballDrop 0.55s ease-out both; }
+        .animate-shake { animation: shake 0.35s ease-in-out 2; }
+        .draw-dash { stroke-dasharray: var(--len, 600); animation: drawDash 1.2s ease-out both; }
+        .grow-y { transform-box: fill-box; transform-origin: bottom; animation: growY 0.7s cubic-bezier(.2,.9,.3,1.1) both; }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none !important; }
+        .scrollbar-hide { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+        .thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.45); border-radius: 9999px; }
+        .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(124,58,237,0.45) transparent; }
+
+        /* Márgenes seguros (muesca / barra de gestos) */
+        .safe-x { padding-left: max(0.6rem, env(safe-area-inset-left)); padding-right: max(0.6rem, env(safe-area-inset-right)); }
+        .safe-t { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+        .safe-b { padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
+        .screen-min { min-height: 100vh; min-height: 100dvh; }
+
+        /* ---------- Selector de problemas 1–7 ---------- */
+        .ex-nav { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+
+        /* ---------- Disposición 50 / 50: GRÁFICO (izquierda o arriba) y DESARROLLO (derecha o abajo) ---------- */
+        :root { --half: clamp(27rem, 62dvh, 38rem); }
+        .scroll-y { overflow-y: auto; }
+        .split { display: flex; flex-direction: column; }
+        .split-main, .split-side { flex: 0 0 auto; width: 100%; min-width: 0; min-height: 0; height: var(--half); }
+        .split-side { box-shadow: inset 0 3px 0 #ffffff; }
+        .scene-h { height: auto; }
+        .viz-h { height: clamp(15rem, 78vw, 26rem); }
+        @media (min-width: 1024px), (orientation: landscape) and (min-width: 640px) {
+            .split { flex-direction: row; }
+            .split-main, .split-side { flex: 0 0 50%; width: 50%; max-width: 50%; height: auto; }
+            .split-side { box-shadow: inset 3px 0 0 #ffffff; }
+        }
+        /* Pantalla completa (laptop, pizarra, TV, 4K): todo cabe sin desplazar la página */
+        @media (min-width: 1024px) and (min-height: 620px) {
+            .lab-shell { height: 100vh; height: 100dvh; }
+            .lab-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+            .stage { flex: 1 1 0; min-height: 0; }
+            .split { flex: 1 1 0; min-height: 0; }
+            .viz-h { height: auto; flex: 1 1 0; min-height: 0; }
+            .scene-h { height: 100%; }
+        }
+        /* Celular en horizontal: escenario a la altura de la pantalla */
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) {
+            .split { height: calc(100vh - 1rem); height: calc(100dvh - 1rem); }
+            .viz-h { height: auto; flex: 1 1 0; min-height: 9rem; }
+            .scene-h { height: 100%; }
+            .hide-short { display: none !important; }
+        }
+
+
+        /* Caja de gráfico: en celular conserva su proporción; en pantalla completa llena el espacio libre */
+        .viz-box { width: 100%; display: flex; flex-direction: column; flex: 1 1 auto; }
+        .vb-in { flex: 1 1 auto; width: 100%; }
+        @media (min-width: 1024px) and (min-height: 620px) { .viz-box { flex: 1 1 0; } }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) { .viz-box { flex: 1 1 0; } }
+
+        /* KaTeX */
+        .katex { font-weight: 800 !important; }
+        .katex-display { margin: 0 !important; padding: 0 !important; }
+        .m-step .katex { font-size: clamp(1.2rem, 1.55vw, 1.75rem) !important; color: #0f172a; }
+        .m-step-old .katex { font-size: clamp(1rem, 1.2vw, 1.25rem) !important; color: #475569; }
+        .m-final .katex { font-size: clamp(1.25rem, 1.65vw, 1.9rem) !important; color: #065f46; }
+        .m-head .katex { font-size: 1.12em !important; color: #ffe600; }
+        .m-dark .katex { color: #0f172a; }
+        .m-white .katex { color: #ffffff; }
+        .m-inline .katex { font-size: 1.06em !important; }
+        .m-scene .katex { font-size: clamp(1.05rem, 1.3vw, 1.45rem) !important; color: #0f172a; }
+        .m-big .katex { font-size: clamp(1.3rem, 1.9vw, 2.2rem) !important; color: #0f172a; }
+        .m-card .katex { font-size: 1.05rem !important; color: #0f172a; }
+        .tex-wrap { max-width: 100%; overflow-wrap: anywhere; line-height: 2.1; }
+        .tex-wrap .katex { white-space: normal; }
+        @media (max-width: 640px) { .m-step .katex { font-size: 1.12rem !important; } .m-step-old .katex { font-size: 0.98rem !important; } .m-final .katex { font-size: 1.2rem !important; } .m-big .katex { font-size: 1.25rem !important; } }
+
+        svg text { font-family: 'Nunito', sans-serif; font-weight: 900; paint-order: stroke; }
+        .geo-t { transition: opacity 0.45s ease, stroke-width 0.3s; }
+        .geo-in { animation: fadeUp 0.45s ease-out both; }
+        .glow-pulse { animation: neonPulse 1.4s ease-in-out infinite; }
+        .reto-input { min-height: 44px; }
+        .pie-slice { transition: transform 0.35s cubic-bezier(.2,.9,.3,1.2), opacity 0.3s, filter 0.3s; transform-box: view-box; cursor: pointer; }
+        .wheel { transition: transform 3.6s cubic-bezier(0.17, 0.67, 0.12, 1); transform-box: fill-box; transform-origin: center; }
+
+
+        /* ---------- Probabilidades: dados 3D (CSS), monedas, cartas ---------- */
+        .die-stage { container-type: size; display: flex; align-items: center; justify-content: center; min-height: 0; }
+        .die-persp { width: var(--s); height: var(--s); perspective: 760px; }
+        .die-tilt { width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-30deg); }
+        .die-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 1.25s cubic-bezier(.18,.85,.25,1); }
+        .die-face { position: absolute; inset: 0; border-radius: 16%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 3px solid rgba(255,255,255,0.9); box-shadow: inset 0 0 22px rgba(255,255,255,0.45); overflow: hidden; }
+        .die-face svg { width: 100%; height: 100%; display: block; }
+        .die-f1 { transform: rotateY(0deg) translateZ(calc(var(--s) / 2)); }
+        .die-f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+        .die-f3 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+        .die-f4 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+        .die-f2 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+        .die-f5 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+        .die-shadow { width: calc(var(--s) * 0.8); height: calc(var(--s) * 0.16); border-radius: 50%; background: radial-gradient(closest-side, rgba(76,29,149,0.35), transparent); margin-top: calc(var(--s) * 0.10); }
+        .die-glow .die-persp { filter: drop-shadow(0 0 14px rgba(198,255,0,0.95)); }
+        .coin { width: clamp(3rem, 8.5vh, 4.2rem); height: clamp(3rem, 8.5vh, 4.2rem); border-radius: 9999px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; line-height: 1; border: 4px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,0.25), inset 0 0 14px rgba(255,255,255,0.55); }
+        .coin-cara { background: radial-gradient(circle at 35% 30%, #fff7b0, #ffc400 60%, #ff9a00); color: #7a4a00; }
+        .coin-sello { background: radial-gradient(circle at 35% 30%, #ffffff, #b8c7ff 60%, #7c8cff); color: #2e1065; }
+        .card-flip { animation: cardFlip 0.5s ease-out both; }
+        .tile-btn { transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s; }
+        .tile-btn:active { transform: scale(0.94); }
+        .neon-range { -webkit-appearance: none; appearance: none; height: 10px; border-radius: 9999px; background: linear-gradient(90deg,#00f0ff,#ff3df2); outline: none; }
+        .neon-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 9999px; background: #ffe600; border: 3px solid #fff; box-shadow: 0 0 10px #ff3df2; }
+
+        /* Movimiento reducido */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+            .animate-floatUp, .blob, .animate-confettiExplosion { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, memo, useCallback, useMemo } = React;
+
+
+
+        // =========================================================================
+        // 1. ICONOS SVG INLINE
+        // =========================================================================
+        const Icon = ({ paths, className = "", size = 24, fill = "none", strokeWidth = "2.5" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: paths }} />
+        );
+
+        const VolumeX = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>' />;
+        const Volume2 = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' />;
+        const Rocket = (p) => <Icon {...p} paths='<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' />;
+        const Sparkles = (p) => <Icon {...p} paths='<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 3v4"/><path d="M17 5h4"/>' />;
+        const Home = (p) => <Icon {...p} paths='<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' />;
+        const ChevronLeft = (p) => <Icon {...p} paths='<polyline points="15 18 9 12 15 6"/>' />;
+        const ChevronRight = (p) => <Icon {...p} paths='<polyline points="9 18 15 12 9 6"/>' />;
+        const BoxIcon = (p) => <Icon {...p} paths='<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>' />;
+        const HandPointer = (p) => <Icon {...p} paths='<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>' />;
+
+        // =========================================================================
+        // 2. CONTROLADOR DE AUDIO (WEB AUDIO API)
+        // =========================================================================
+        const AudioController = {
+            ctx: null, muted: false, bgmNode: null,
+            init: function() {
+                if (this.ctx) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) this.ctx = new AudioContext();
+            },
+            startBGM: function() {
+                if (!this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                if (this.bgmNode) return;
+                const mainGain = this.ctx.createGain();
+                mainGain.gain.value = this.muted ? 0 : 0.045;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 760;
+                filter.connect(mainGain);
+                mainGain.connect(this.ctx.destination);
+                this.bgmNode = { mainGain, filter, interval: null };
+                const chords = [[55, 60, 64, 71], [52, 57, 64, 71], [53, 57, 60, 64], [50, 55, 59, 64]];
+                let chordIndex = 0;
+                const playChord = () => {
+                    if (this.ctx.state !== 'running') return;
+                    const chord = chords[chordIndex];
+                    chordIndex = (chordIndex + 1) % chords.length;
+                    chord.forEach((midi, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                        const now = this.ctx.currentTime;
+                        const delay = i * 0.2;
+                        gain.gain.setValueAtTime(0, now + delay);
+                        gain.gain.linearRampToValueAtTime(0.14, now + delay + 2);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 7.5);
+                        osc.connect(gain);
+                        gain.connect(filter);
+                        osc.start(now + delay);
+                        osc.stop(now + delay + 7.5);
+                    });
+                };
+                playChord();
+                this.bgmNode.interval = setInterval(playChord, 6000);
+            },
+            play: function(type) {
+                if (this.muted || !this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                const now = this.ctx.currentTime;
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'hover') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.05);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'pop-reverse') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(640, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'success') {
+                    osc.disconnect();
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.value = freq;
+                        o.connect(g);
+                        g.connect(this.ctx.destination);
+                        const startTime = now + (i * 0.07);
+                        g.gain.setValueAtTime(0, startTime);
+                        g.gain.linearRampToValueAtTime(0.18, startTime + 0.04);
+                        g.gain.linearRampToValueAtTime(0, startTime + 0.35);
+                        o.start(startTime);
+                        o.stop(startTime + 0.35);
+                    });
+                } else if (type === 'swoosh') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.18);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                }
+            },
+            toggleMute: function() {
+                this.muted = !this.muted;
+                if (this.bgmNode && this.ctx) {
+                    this.bgmNode.mainGain.gain.setTargetAtTime(this.muted ? 0 : 0.045, this.ctx.currentTime, 0.1);
+                }
+                return this.muted;
+            }
+        };
+
+
+        // =========================================================================
+        // 3b. ROBOT ASISTENTE (de la simulación original de Danny)
+        // =========================================================================
+        const RobotAssistant = ({ step, maxSteps, isHighlighting }) => {
+            const isFinalStep = step >= maxSteps;
+            const isThinking = step === maxSteps - 1 && maxSteps > 1;
+
+            const getContainerAnim = () => {
+                if (isFinalStep) return 'animate-robotJump';
+                if (isThinking) return 'animate-robotThinkTilt';
+                return 'animate-robotFloat';
+            };
+            const getArmLAnim = () => {
+                if (isFinalStep) return 'rotate-[150deg] animate-pulse';
+                if (step > 0 || isHighlighting) return 'animate-robotTalkArmL';
+                return 'rotate-45';
+            };
+            const getArmRAnim = () => {
+                if (isFinalStep) return '-rotate-[150deg] animate-pulse';
+                if (step > 0 || isHighlighting) return 'animate-robotTalkArmR';
+                return '-rotate-45';
+            };
+            const getEyes = () => {
+                if (isFinalStep) return <div className="w-full flex justify-between px-1"><div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5"></div><div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5"></div></div>;
+                if (isHighlighting) return <div className="w-full flex justify-between px-1"><div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping"></div><div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping"></div></div>;
+                if (step === 0) return <div className="w-full flex justify-between px-1.5"><div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div><div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div></div>;
+                return <div className="w-full flex justify-between px-1"><div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce"></div><div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce"></div></div>;
+            };
+            const getMouth = () => {
+                if (isFinalStep) return <div className="w-4 h-2.5 bg-rose-400 rounded-b-full mt-1"></div>;
+                if (step === 0 && !isHighlighting) return <div className="w-3 h-1 bg-cyan-300 rounded-full mt-1"></div>;
+                return <div className="w-2.5 h-2.5 bg-rose-400 rounded-full mt-1 animate-ping"></div>;
+            };
+
+            return (
+                <div className={`relative flex flex-col items-center drop-shadow-xl select-none ${getContainerAnim()}`}>
+                    <div className="relative z-0 flex flex-col items-center translate-y-1">
+                        <div className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_currentColor] z-10 transition-colors duration-300 ${isFinalStep ? 'text-emerald-400 bg-emerald-400' : 'text-yellow-400 bg-yellow-400 animate-pulse'}`}></div>
+                        <div className="w-1.5 h-3 bg-slate-300"></div>
+                    </div>
+                    <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-white to-slate-200 rounded-xl border-[2.5px] border-indigo-400 shadow-xl flex flex-col items-center justify-center p-1">
+                        <div className="w-full h-full bg-slate-900 rounded-lg flex flex-col items-center justify-center p-1 shadow-inner border-[1.5px] border-indigo-500">
+                            {getEyes()}
+                            {getMouth()}
+                        </div>
+                    </div>
+                    <div className={`absolute top-1/2 -left-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${getArmLAnim()}`}></div>
+                    <div className={`absolute top-1/2 -right-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${getArmRAnim()}`}></div>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 3. KATEX: fórmulas en bloque e inline + texto enriquecido con $…$ y **…**
+        // =========================================================================
+        const KT_OPTS = { throwOnError: false, strict: false, trust: true };
+        const Tex = memo(({ tex, className = '', block = false, wrap = true }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                if (!ref.current || !window.katex) return;
+                try { window.katex.render((block ? '\\displaystyle ' : '') + tex, ref.current, { ...KT_OPTS, displayMode: false }); }
+                catch (e) { ref.current.textContent = tex; }
+            }, [tex, block]);
+            return <span ref={ref} className={`${block ? 'block' : 'inline'} ${wrap && block ? 'tex-wrap' : ''} ${className}`} />;
+        });
+        const Tx = ({ text, hl = 'text-[#ff2e93]', mathClass = 'm-inline' }) => (
+            <>{String(text).split('$').map((seg, i) => i % 2
+                ? <span key={i} className={mathClass}><Tex tex={seg} /></span>
+                : seg.split('**').map((p, j) => j % 2 ? <strong key={i + '-' + j} className={`font-black ${hl}`}>{p}</strong> : <span key={i + '-' + j}>{p}</span>))}</>
+        );
+
+        // Números a la peruana: coma decimal y espacio como separador de miles
+        const NB = '\u00A0';
+        const fmt = (x, dec = 0) => {
+            const s = Number(x).toFixed(dec);
+            let [ent, frac] = s.split('.');
+            const neg = ent.startsWith('-'); if (neg) ent = ent.slice(1);
+            if (ent.length > 3) ent = ent.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+            return (neg ? '-' : '') + ent + (frac ? ',' + frac : '');
+        };
+        const fmtPct = (x, dec = 1) => fmt(x * 100, dec) + NB + '%';
+        const sfx = (t) => { AudioController.init(); AudioController.play(t); };
+        const rnd = (n) => Math.floor(Math.random() * n);
+
+        // =========================================================================
+        // 4. PIZARRA DIGITAL (lápiz, resaltador, borrador, limpiar, deshacer)
+        // =========================================================================
+        const PEN_COLORS = [
+            { name: 'Rojo', hex: '#ef4444' }, { name: 'Azul', hex: '#2563eb' }, { name: 'Verde', hex: '#16a34a' },
+            { name: 'Negro', hex: '#0f172a' }, { name: 'Magenta', hex: '#ff2e93' }
+        ];
+        const useWhiteboard = () => {
+            const canvasRef = useRef(null);
+            const [tool, setTool] = useState('use');
+            const [color, setColor] = useState('#ef4444');
+            const pts = useRef([]); const snap = useRef(null); const pid = useRef(null); const hist = useRef([]);
+            const drawing = tool !== 'use';
+
+            useEffect(() => {
+                const cv = canvasRef.current; if (!cv) return;
+                let raf = null;
+                const fit = () => {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(() => {
+                        const w = Math.floor(cv.clientWidth), h = Math.floor(cv.clientHeight);
+                        if (w <= 0 || h <= 0 || (cv.width === w && cv.height === h)) return;
+                        let copy = null;
+                        if (cv.width > 0 && cv.height > 0) { copy = document.createElement('canvas'); copy.width = cv.width; copy.height = cv.height; copy.getContext('2d').drawImage(cv, 0, 0); }
+                        cv.width = w; cv.height = h;
+                        if (copy) cv.getContext('2d').drawImage(copy, 0, 0, copy.width, copy.height, 0, 0, w, h);
+                        hist.current = [];
+                    });
+                };
+                const ro = new ResizeObserver(fit); ro.observe(cv); fit();
+                return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); };
+            }, []);
+
+            const render = () => {
+                const cv = canvasRef.current, ctx = cv.getContext('2d'), p = pts.current;
+                ctx.putImageData(snap.current, 0, 0);
+                ctx.save();
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                if (tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 34; }
+                else if (tool === 'hl') { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.32; ctx.strokeStyle = color === '#0f172a' ? '#facc15' : color; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 26; }
+                else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 6; }
+                ctx.beginPath();
+                if (p.length === 1) { ctx.arc(p[0].x, p[0].y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+                else {
+                    ctx.moveTo(p[0].x, p[0].y);
+                    for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                    ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y); ctx.stroke();
+                }
+                ctx.restore();
+            };
+            const pos = (e) => { const r = canvasRef.current.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+            const down = (e) => {
+                if (!drawing || pid.current !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const img = ctx.getImageData(0, 0, cv.width, cv.height);
+                hist.current.push(img); if (hist.current.length > 25) hist.current.shift();
+                snap.current = img; pts.current = [pos(e)]; pid.current = e.pointerId;
+                cv.setPointerCapture(e.pointerId); render();
+            };
+            const move = (e) => {
+                if (pid.current !== e.pointerId) return;
+                const evs = e.nativeEvent?.getCoalescedEvents?.() || [];
+                (evs.length ? evs : [e]).forEach(s => pts.current.push(pos(s)));
+                render();
+            };
+            const up = (e) => {
+                if (pid.current === null) return;
+                const cv = canvasRef.current; if (cv && cv.hasPointerCapture(pid.current)) cv.releasePointerCapture(pid.current);
+                pid.current = null;
+            };
+            const clear = () => {
+                sfx('swoosh');
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                hist.current.push(ctx.getImageData(0, 0, cv.width, cv.height));
+                ctx.clearRect(0, 0, cv.width, cv.height);
+            };
+            const undo = () => {
+                const cv = canvasRef.current; if (!hist.current.length) return;
+                sfx('pop-reverse'); cv.getContext('2d').putImageData(hist.current.pop(), 0, 0);
+            };
+            useEffect(() => {
+                const k = (e) => { if (e.key === 'Escape') setTool('use'); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo(); };
+                window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+            }, []);
+            const pick = (t) => { sfx('pop'); setTool(cur => (cur === t && t !== 'use') ? 'use' : t); };
+
+            const tb = (on, extra = '') => `min-h-[44px] px-2.5 sm:px-3 rounded-xl font-black text-xs sm:text-sm border-2 border-b-4 active:border-b-2 transition-all flex items-center gap-1 ${on ? extra : 'bg-white text-slate-700 border-slate-300'}`;
+            const toolbar = (
+                <div className="flex flex-wrap items-center gap-1.5 bg-white/90 p-1.5 rounded-2xl shadow-md border border-white" role="toolbar" aria-label="Pizarra digital">
+                    <button onClick={() => pick('use')} aria-pressed={tool === 'use'} title="Usar la simulación (Esc)" className={tb(tool === 'use', 'bg-cyan-500 text-white border-cyan-700')}>👆 <span>Usar</span></button>
+                    <button onClick={() => pick('pen')} aria-pressed={tool === 'pen'} title="Lápiz" className={tb(tool === 'pen', 'bg-indigo-500 text-white border-indigo-700')}>✏️ <span className="hidden min-[420px]:inline">Lápiz</span></button>
+                    <button onClick={() => pick('hl')} aria-pressed={tool === 'hl'} title="Resaltador" className={tb(tool === 'hl', 'bg-yellow-300 text-slate-900 border-yellow-500')}>🖍️ <span className="hidden min-[420px]:inline">Resaltador</span></button>
+                    <button onClick={() => pick('eraser')} aria-pressed={tool === 'eraser'} title="Borrador" className={tb(tool === 'eraser', 'bg-pink-400 text-white border-pink-600')}>🧽 <span className="hidden min-[420px]:inline">Borrador</span></button>
+                    <button onClick={undo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" className={tb(false)}>↩️</button>
+                    <button onClick={clear} title="Limpiar la pizarra" className={tb(false) + ' !text-rose-600 !border-rose-300'}>🗑️ <span className="hidden min-[420px]:inline">Limpiar</span></button>
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <div className="flex items-center gap-1 pl-1">
+                            {PEN_COLORS.map(c => (
+                                <button key={c.hex} onClick={() => { sfx('pop'); setColor(c.hex); }} title={c.name} aria-label={'Color ' + c.name}
+                                    className={`!min-w-[44px] w-11 h-11 rounded-full border-[3px] transition-transform ${color === c.hex ? 'border-white outline outline-[3px] outline-slate-800 scale-105' : 'border-black/15'}`} style={{ background: c.hex }} />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+            const canvas = (
+                <canvas ref={canvasRef} aria-hidden="true"
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 60, pointerEvents: drawing ? 'auto' : 'none', touchAction: drawing ? 'none' : 'auto', cursor: drawing ? (tool === 'eraser' ? 'cell' : 'crosshair') : 'default' }}
+                    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} />
+            );
+            return { toolbar, canvas, tool, drawing };
+        };
+
+        // =========================================================================
+        // 5. DECORADOS Y PIEZAS DE INTERFAZ (DISEÑO NEÓN TUPROFE20 LAB)
+        // =========================================================================
+        const FloatingBackground = memo(() => {
+            const symbols = BG_SYMBOLS;
+            const colors = ['#00f0ff', '#ff3df2', '#c6ff00', '#ffe600', '#ff8a00', '#b14bff'];
+            const els = Array.from({ length: 22 }).map((_, i) => ({
+                id: i, symbol: symbols[i % symbols.length], color: colors[i % colors.length],
+                left: `${(i * 4.6 + 2) % 96}%`, dur: `${14 + (i % 7) * 2.3}s`, delay: `-${(i * 1.7) % 22}s`,
+                size: `${1.1 + (i % 4) * 0.45}rem`, op: 0.15 + (i % 3) * 0.05
+            }));
+            return (
+                <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+                    <div className="blob" style={{ background: '#ff00aa', top: '-10%', left: '-8%' }} />
+                    <div className="blob" style={{ background: '#00e5ff', top: '30%', right: '-12%', animationDelay: '-6s' }} />
+                    <div className="blob" style={{ background: '#7c3aed', bottom: '-15%', left: '25%', animationDelay: '-12s' }} />
+                    {els.map(el => (
+                        <div key={el.id} className="absolute font-black animate-floatUp m-white" style={{ left: el.left, bottom: '-15%', fontSize: el.size, opacity: el.op, color: el.color, textShadow: `0 0 12px ${el.color}`, animationDuration: el.dur, animationDelay: el.delay }}>
+                            <span style={{ color: el.color }}><Tex tex={`\\color{${el.color}}{${el.symbol}}`} /></span>
+                        </div>
+                    ))}
+                </div>
+            );
+        });
+
+        const Confetti = memo(() => {
+            const colors = ['#ffe600', '#00f0ff', '#ff3df2', '#c6ff00', '#b14bff', '#ff8a00'];
+            const pieces = Array.from({ length: 110 }).map((_, i) => ({
+                id: i, color: colors[i % colors.length], left: `${50 + (Math.random() * 20 - 10)}%`,
+                tx: `${(Math.random() - 0.5) * 1100}px`, ty: `${(Math.random() - 1) * 850}px`, rot: `${Math.random() * 720}deg`, delay: `${Math.random() * 0.2}s`
+            }));
+            return (
+                <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
+                    {pieces.map(p => (
+                        <div key={p.id} className={`absolute w-4 h-4 animate-confettiExplosion ${p.id % 2 ? 'rounded-full' : 'rounded-sm'}`} style={{ backgroundColor: p.color, boxShadow: `0 0 8px ${p.color}`, '--tx': p.tx, '--ty': p.ty, '--rot': p.rot, animationDelay: p.delay, left: p.left, top: '55%' }} />
+                    ))}
+                </div>
+            );
+        });
+        const useConfetti = () => {
+            const [n, setN] = useState(0);
+            const fire = useCallback(() => setN(x => x + 1), []);
+            useEffect(() => { if (!n) return; const t = setTimeout(() => setN(0), 2200); return () => clearTimeout(t); }, [n]);
+            return [n ? <Confetti key={n} /> : null, fire];
+        };
+
+        const BigBtn = ({ onClick, children, kind = 'hot', className = '', disabled = false, title, small = false }) => {
+            const k = {
+                hot: 'bg-gradient-to-r from-[#ff2e93] to-[#ff9a00] border-[#b4235f] text-white',
+                cool: 'bg-gradient-to-r from-[#00c2ff] to-[#7c3aed] border-[#4c1d95] text-white',
+                lime: 'bg-[#c6ff00] border-[#7a9c00] text-[#0a0322]',
+                ok: 'bg-gradient-to-r from-[#10b981] to-[#047857] border-[#065f46] text-white',
+                violet: 'bg-[#c4b5fd] border-[#7c3aed] text-[#2e1065]',
+                ghost: 'bg-white/10 border-white/30 text-white',
+                light: 'bg-white border-slate-300 text-slate-800'
+            }[kind];
+            return <button onClick={onClick} disabled={disabled} title={title} className={`min-h-[44px] ${small ? 'px-3 text-sm' : 'px-4 text-sm sm:text-base'} py-1.5 rounded-2xl font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1.5 ${k} ${className}`}>{children}</button>;
+        };
+        const RobotSays = ({ text, step = 0, maxSteps = 1, highlight = false, className = '' }) => (
+            <div className={`flex items-end gap-3 ${className}`}>
+                <div className="shrink-0 pt-2 pl-1"><RobotAssistant step={step} maxSteps={maxSteps} isHighlighting={highlight} /></div>
+                <div key={text} className="relative flex-1 min-w-0 animate-slideInRight bg-white text-slate-800 rounded-2xl rounded-bl-sm px-3 sm:px-4 py-2 font-bold text-sm sm:text-base leading-snug border-[3px] border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.45)] m-dark"><Tx text={text} /></div>
+            </div>
+        );
+        // Tarjeta pequeña de dato (usada por las escenas)
+        const Stat = ({ label, value, color = '#7c3aed', className = '' }) => (
+            <div className={`rounded-xl px-2.5 py-1 bg-white border-2 text-center leading-tight ${className}`} style={{ borderColor: color }}>
+                <div className="text-[10px] sm:text-xs font-black uppercase tracking-wider" style={{ color }}>{label}</div>
+                <div className="text-sm sm:text-lg font-black text-slate-900 m-dark">{value}</div>
+            </div>
+        );
+        const SceneTitle = ({ children, color = '#7c3aed' }) => (
+            <div className="text-[11px] sm:text-xs font-black uppercase tracking-widest" style={{ color }}>{children}</div>
+        );
+
+
+        // =========================================================================
+        // 6. DATOS DE LOS 7 PROBLEMAS (verificados con fuente/verificar.py)
+        //    Hoja «Resuelve problemas de gestión de datos e incertidumbre — Posibilidades II» (primaria)
+        //
+        //    CÓMO AGREGAR UN PROBLEMA NUEVO (p. ej. el 6 original, la urna ilegible):
+        //      1. Copia un objeto de EXERCISES con el mismo `kind` ('die' dado · 'urn' urna · 'coins' monedas).
+        //      2. Cambia id (número en pantalla), orig (número en la hoja), stmt, p, pc, ans, wrong, reto y steps.
+        //         Cada paso lleva `ph` (fase del gráfico): intro · total · classify · fav · formula · ojo · simplify · final.
+        //      3. Agrégalo en el lugar que quieras del arreglo (la numeración en pantalla sale del orden: id 1..n).
+        //      4. Ejecuta fuente/verificar.py, katex_check.js y assemble.py.
+        //
+        //    PROVISIONALES (`provisional: true`): los problemas orig 7 y orig 8 se leyeron de una foto BORROSA.
+        //    El texto es el más probable, no está confirmado. Si Danny manda una foto nítida, corrige `stmt`
+        //    (y lo que dependa de él) en los objetos marcados con provisional.
+        // =========================================================================
+        const R = String.raw;
+        const BG_SYMBOLS = ['P(A)=\\tfrac{\\text{fav}}{\\text{tot}}', '\\tfrac{1}{2}', '\\tfrac{2}{5}', 'n(\\Omega)', '\\Omega', '\\tfrac{1}{3}', '\\tfrac{5}{9}', '\\tfrac{3}{6}', '\\tfrac{1}{4}', 'P(A)', '\\tfrac{4}{10}', '\\tfrac{10}{18}'];
+        const fr = (a, b) => R`\dfrac{${a}}{${b}}`;
+        const PH_ORDER = ['intro', 'total', 'classify', 'fav', 'formula', 'ojo', 'simplify', 'final'];
+
+        const EXERCISES = [
+            {
+                id: 1, orig: 1, emoji: '🎲', color: '#00c8ff', tag: 'Dado · impar', short: 'Dado: número impar', kind: 'die',
+                p: { fav: [1, 3, 5], neu: [], prime: [], set: 'impares', adj: 'impar' },
+                pc: { tot: 6, fav: 3 }, ans: { n: 1, d: 2, tex: fr(1, 2) },
+                stmt: 'Se lanza un dado, ¿cuál es la probabilidad de obtener un número impar?',
+                preview: R`\dfrac{3}{6}=\dfrac{1}{2}`,
+                wrong: [
+                    { n: 1, d: 1, msg: 'Eso sería **seguro** (1 entero). Pero hay pares que no nos sirven: cuenta solo los favorables.' },
+                    { n: 1, d: 6, msg: 'Esa es la probabilidad de **una sola cara**. Los impares son **3** caras: 1, 3 y 5.' },
+                    { n: 1, d: 3, msg: 'Con 2 caras favorables saldría $\\tfrac{2}{6}$. Recuenta los impares: son 3.' }
+                ],
+                reto: { q: 'Con un dado, ¿cuál es la probabilidad de obtener un número mayor que 4?', pre: R`P=`, k: 1 / 3, kTex: fr(1, 3), hint: 'Los números mayores que 4 son solo el 5 y el 6: 2 casos de 6.', aria: 'Probabilidad (fracción)' },
+                steps: [
+                    { ph: 'intro', t: 'Leemos el problema', tex: [R`\text{Lanzamos un dado de 6 caras}`, R`A:\ \text{\textquotedblleft{}sale un número impar\textquotedblright{}}`], say: R`Vamos a **lanzar un dado**. Toca **«Lanzar el dado»** y míralo girar en 3D. Queremos que salga un número **impar**. Para resolver usamos $P=\dfrac{\text{casos favorables}}{\text{casos totales}}$.` },
+                    { ph: 'total', t: 'Casos totales', tex: [R`\Omega=\{1,\,2,\,3,\,4,\,5,\,6\}`, R`\text{casos totales}=6`], say: R`Contamos todas las caras del dado: **1, 2, 3, 4, 5 y 6**. ¡Son **6 casos totales**!` },
+                    { ph: 'classify', t: '¿Cuáles son impares?', tex: [R`\text{Impar: no se reparte exacto de 2 en 2}`, R`\text{Impares: } 1,\ 3,\ 5`, R`\text{Pares: } 2,\ 4,\ 6`], say: R`Un número es **impar** si al hacer parejas **sobra uno**. Los impares del dado son **1, 3 y 5**: ¡míralos iluminados! Los pares (2, 4, 6) quedan apagados.` },
+                    { ph: 'fav', t: 'Casos favorables', tex: [R`A=\{1,\,3,\,5\}`, R`\text{casos favorables}=3`], say: R`Contamos las caras iluminadas: **1, 2, 3**. ¡Hay **3 casos favorables**!` },
+                    { ph: 'formula', t: 'Escribimos la probabilidad', tex: [R`P(A)=\dfrac{\text{casos favorables}}{\text{casos totales}}`, R`P(A)=\dfrac{3}{6}`], say: R`Arriba ponemos los **favorables (3)** y abajo los **totales (6)**: $\dfrac{3}{6}$.` },
+                    { ph: 'ojo', t: '¡Ojo! 6/6 y 3/6 no son iguales', tex: [R`\dfrac{6}{6}=1\qquad \dfrac{3}{6}=\dfrac{1}{2}`, R`\dfrac{6}{6}\neq\dfrac{3}{6}`, R`\text{6 = casos totales (abajo)}`, R`\text{3 = casos favorables (arriba)}`], say: R`¡Ojo! A veces se escribe $\dfrac{6}{6}=\dfrac{3}{6}$, pero **eso no es una igualdad**: $\dfrac{6}{6}$ es **1 entero** y $\dfrac{3}{6}$ es **la mitad**. El **6** son los casos **totales** y el **3** los **favorables**: juntos forman **una sola fracción**, $\dfrac{3}{6}$. 💡` },
+                    { ph: 'simplify', t: 'Simplificamos', tex: [R`\dfrac{3}{6}=\dfrac{3\div3}{6\div3}=\dfrac{1}{2}`], say: R`Agrupamos las 6 caras de **3 en 3**: salen **2 grupos** y los impares son **1 grupo**. Por eso $\dfrac{3}{6}=\dfrac{1}{2}$: **la mitad**.` },
+                    { ph: 'final', final: true, t: 'Respuesta', tex: [R`P(A)=\dfrac{3}{6}=\dfrac{1}{2}`, R`\text{\textquotedblleft{}la mitad de las veces\textquotedblright{}}`], say: R`¡Lo lograste! La probabilidad es $\dfrac{1}{2}$. 🎉 Escribe tu respuesta en **«Respuesta»** y prueba **«Simular»**: al lanzar muchas veces, salen impares casi la mitad.` }
+                ]
+            },
+            {
+                id: 2, orig: 2, emoji: '🔢', color: '#ff3df2', tag: 'Dado · primo', short: 'Dado: número primo', kind: 'die',
+                p: { fav: [2, 3, 5], neu: [1], neuLab: 'el 1 no es primo', prime: [], set: 'primos', adj: 'primo' },
+                pc: { tot: 6, fav: 3 }, ans: { n: 1, d: 2, tex: fr(1, 2) },
+                stmt: 'Se lanza un dado, ¿cuál es la probabilidad de obtener un número primo?',
+                preview: R`\dfrac{3}{6}=\dfrac{1}{2}`,
+                wrong: [
+                    { n: 2, d: 3, msg: 'Contaste 4 favorables. Recuerda: el **1 no es primo** y el 4 y el 6 tampoco.' },
+                    { n: 1, d: 3, msg: 'Faltan casos favorables: los primos son **2, 3 y 5**.' },
+                    { n: 5, d: 6, msg: 'El 1 no es primo y el 4 y el 6 tampoco: ¡no todos sirven!' }
+                ],
+                reto: { q: 'Con un dado, ¿cuál es la probabilidad de obtener un número mayor que 2?', pre: R`P=`, k: 2 / 3, kTex: fr(2, 3), hint: 'Mayores que 2: 3, 4, 5 y 6, o sea 4 casos de 6.', aria: 'Probabilidad (fracción)' },
+                steps: [
+                    { ph: 'intro', t: 'Leemos el problema', tex: [R`\text{Lanzamos un dado de 6 caras}`, R`A:\ \text{\textquotedblleft{}sale un número primo\textquotedblright{}}`], say: R`Lanzamos un **dado**. Toca **«Lanzar el dado»** y mira cómo gira. Queremos que salga un número **primo**.` },
+                    { ph: 'total', t: 'Casos totales', tex: [R`\Omega=\{1,\,2,\,3,\,4,\,5,\,6\}`, R`\text{casos totales}=6`], say: R`Contamos las caras del dado: **1, 2, 3, 4, 5 y 6**. ¡Son **6 casos totales**!` },
+                    { ph: 'classify', t: '¿Cuáles son primos?', tex: [R`\text{Primo: tiene exactamente 2 divisores}`, R`2:\{1,2\}\quad 3:\{1,3\}\quad 5:\{1,5\}\ \checkmark`, R`1:\{1\}\ \to\ \text{solo 1 divisor: no es primo}`, R`4:\{1,2,4\}\quad 6:\{1,2,3,6\}\ \to\ \text{no son primos}`], say: R`Un número es **primo** si tiene **solo 2 divisores**: el 1 y él mismo. Los primos del dado son **2, 3 y 5** (iluminados). El **1 no es primo** (gris): ¡solo tiene un divisor!`, note: R`El **1** no es primo (tiene un solo divisor) ni compuesto. Por eso queda **gris** en el gráfico.` },
+                    { ph: 'fav', t: 'Casos favorables', tex: [R`A=\{2,\,3,\,5\}`, R`\text{casos favorables}=3`], say: R`Contamos las caras iluminadas: **1, 2, 3**. ¡Hay **3 casos favorables**!` },
+                    { ph: 'formula', t: 'Escribimos la probabilidad', tex: [R`P(A)=\dfrac{\text{casos favorables}}{\text{casos totales}}`, R`P(A)=\dfrac{3}{6}`], say: R`**Favorables arriba (3)**, **totales abajo (6)**: $\dfrac{3}{6}$.` },
+                    { ph: 'simplify', t: 'Simplificamos', tex: [R`\dfrac{3}{6}=\dfrac{3\div3}{6\div3}=\dfrac{1}{2}`], say: R`Agrupamos las 6 caras de **3 en 3**: son **2 grupos** y los primos son **1 grupo**. Entonces $\dfrac{3}{6}=\dfrac{1}{2}$.` },
+                    { ph: 'final', final: true, t: 'Respuesta', tex: [R`P(A)=\dfrac{3}{6}=\dfrac{1}{2}`, R`\text{\textquotedblleft{}la mitad de las veces\textquotedblright{}}`], say: R`¡Excelente! La probabilidad de que salga un primo es $\dfrac{1}{2}$. 🎉 Escríbela en **«Respuesta»**.` }
+                ]
+            },
+            {
+                id: 3, orig: 3, emoji: '🎯', color: '#c6ff00', tag: 'Dado · menor que 4', short: 'Dado: menor que 4', kind: 'die',
+                p: { fav: [1, 2, 3], neu: [], prime: [], set: 'menores que 4', adj: 'menor que 4' },
+                pc: { tot: 6, fav: 3 }, ans: { n: 1, d: 2, tex: fr(1, 2) },
+                stmt: 'Se lanza un dado, ¿cuál es la probabilidad de obtener un número menor que 4?',
+                preview: R`\dfrac{3}{6}=\dfrac{1}{2}`,
+                wrong: [
+                    { n: 2, d: 3, msg: 'Contaste el 4 como favorable. El 4 **no es menor que 4**: es igual.' },
+                    { n: 1, d: 3, msg: 'Faltan casos: los menores que 4 son **1, 2 y 3**.' },
+                    { n: 1, d: 4, msg: 'El total de casos no es 4, ¡el dado tiene **6** caras!' }
+                ],
+                reto: { q: 'Con un dado, ¿cuál es la probabilidad de obtener un número menor que 6?', pre: R`P=`, k: 5 / 6, kTex: fr(5, 6), hint: 'Menores que 6: 1, 2, 3, 4 y 5, o sea 5 casos de 6.', aria: 'Probabilidad (fracción)' },
+                steps: [
+                    { ph: 'intro', t: 'Leemos el problema', tex: [R`\text{Lanzamos un dado de 6 caras}`, R`A:\ \text{\textquotedblleft{}sale un número menor que 4\textquotedblright{}}`], say: R`Lanzamos un **dado**. Toca **«Lanzar el dado»**. Queremos un número **menor que 4**.` },
+                    { ph: 'total', t: 'Casos totales', tex: [R`\Omega=\{1,\,2,\,3,\,4,\,5,\,6\}`, R`\text{casos totales}=6`], say: R`Contamos las caras del dado: **1, 2, 3, 4, 5 y 6**. ¡Son **6 casos totales**!` },
+                    { ph: 'classify', t: '¿Cuáles son menores que 4?', tex: [R`1<4\quad 2<4\quad 3<4\ \checkmark`, R`4=4\quad 5>4\quad 6>4\ \times`], say: R`**Menor que 4** es todo lo que está antes del 4 en la recta: **1, 2 y 3** (iluminados). El **4 no cuenta**, porque no es menor: es igual.` },
+                    { ph: 'fav', t: 'Casos favorables', tex: [R`A=\{1,\,2,\,3\}`, R`\text{casos favorables}=3`], say: R`Contamos las caras iluminadas: **1, 2, 3**. ¡Hay **3 casos favorables**!` },
+                    { ph: 'formula', t: 'Escribimos la probabilidad', tex: [R`P(A)=\dfrac{\text{casos favorables}}{\text{casos totales}}`, R`P(A)=\dfrac{3}{6}`], say: R`**Favorables arriba (3)**, **totales abajo (6)**: $\dfrac{3}{6}$.` },
+                    { ph: 'simplify', t: 'Simplificamos', tex: [R`\dfrac{3}{6}=\dfrac{3\div3}{6\div3}=\dfrac{1}{2}`], say: R`Agrupamos las 6 caras de **3 en 3**: son **2 grupos** y los menores que 4 son **1 grupo**. Entonces $\dfrac{3}{6}=\dfrac{1}{2}$.` },
+                    { ph: 'final', final: true, t: 'Respuesta', tex: [R`P(A)=\dfrac{3}{6}=\dfrac{1}{2}`, R`\text{\textquotedblleft{}la mitad de las veces\textquotedblright{}}`], say: R`¡Muy bien! La probabilidad es $\dfrac{1}{2}$. 🎉 Escríbela en **«Respuesta»**.` }
+                ]
+            },
+            {
+                id: 4, orig: 4, emoji: '🟢', color: '#22e07a', tag: 'Urna · bola verde', short: 'Urna: bola verde', kind: 'urn',
+                p: { colors: [{ k: 'roja', pl: 'rojas', n: 6, hex: '#ef2b3a', fav: false }, { k: 'verde', pl: 'verdes', n: 4, hex: '#16d964', fav: true }], seed: 7 },
+                pc: { tot: 10, fav: 4 }, ans: { n: 2, d: 5, tex: fr(2, 5) },
+                stmt: 'En una urna hay 6 bolas rojas y 4 bolas verdes. Se extrae una bola al azar, ¿cuál es la probabilidad de que sea verde?',
+                preview: R`\dfrac{4}{10}=\dfrac{2}{5}`,
+                wrong: [
+                    { n: 3, d: 5, msg: 'Esa es la probabilidad de sacar una bola **roja** ($\\tfrac{6}{10}$). Nosotros queremos la **verde**.' },
+                    { n: 2, d: 3, msg: 'Comparaste verdes con rojas (4 y 6). El **total** son **todas** las bolas: 6 + 4 = 10.' },
+                    { n: 4, d: 6, msg: 'Comparaste verdes con rojas (4 y 6). El **total** son **todas** las bolas: 6 + 4 = 10.' }
+                ],
+                reto: { q: 'En la misma urna, ¿cuál es la probabilidad de que la bola extraída sea roja?', pre: R`P=`, k: 3 / 5, kTex: fr(3, 5), hint: 'Hay 6 bolas rojas de 10 en total: $\\tfrac{6}{10}$.', aria: 'Probabilidad (fracción)' },
+                steps: [
+                    { ph: 'intro', t: 'Leemos el problema', tex: [R`\text{Urna: 6 bolas rojas y 4 bolas verdes}`, R`A:\ \text{\textquotedblleft{}la bola extraída es verde\textquotedblright{}}`], say: R`Mira la **urna transparente**: tiene bolas de dos colores. Toca **«Sacar una bola»** para ver cómo sale una al azar. Queremos que sea **verde**.` },
+                    { ph: 'total', t: 'Casos totales: todas las bolas', tex: [R`6+4=10`, R`\text{casos totales}=10`], say: R`Contamos **todas** las bolas de la urna, de cualquier color: $6+4=10$. ¡Son **10 casos totales**!` },
+                    { ph: 'classify', t: 'Separamos por colores', tex: [R`\color{#dc2626}{\text{rojas: }6}\quad\to\quad \dfrac{6}{10}`, R`\color{#059669}{\text{verdes: }4}\quad\to\quad \dfrac{4}{10}`, R`\dfrac{6}{10}+\dfrac{4}{10}=\dfrac{10}{10}=1\ \checkmark`], say: R`Las **verdes** se iluminan y las **rojas** se apagan. Cada color tiene su fracción: **rojas** $\dfrac{6}{10}$ y **verdes** $\dfrac{4}{10}$. ¡Juntas suman 1 entero!` },
+                    { ph: 'fav', t: 'Casos favorables', tex: [R`\text{bolas verdes}=4`, R`\text{casos favorables}=4`], say: R`Queremos la **verde**: contamos las bolas verdes, **1, 2, 3, 4**. ¡Hay **4 casos favorables**!` },
+                    { ph: 'formula', t: 'Escribimos la probabilidad', tex: [R`P(\text{verde})=\dfrac{\text{casos favorables}}{\text{casos totales}}`, R`P(\text{verde})=\dfrac{4}{10}`], say: R`**Favorables arriba (4)**, **totales abajo (10)**: $\dfrac{4}{10}$.`, trap: R`**Ojo:** abajo va el **10** (todas las bolas), no el 6 (solo las rojas).` },
+                    { ph: 'simplify', t: 'Simplificamos', tex: [R`\dfrac{4}{10}=\dfrac{4\div2}{10\div2}=\dfrac{2}{5}`], say: R`Agrupamos las 10 bolas de **2 en 2**: salen **5 grupos** y las verdes son **2 grupos**. Entonces $\dfrac{4}{10}=\dfrac{2}{5}$.` },
+                    { ph: 'final', final: true, t: 'Respuesta', tex: [R`P(\text{verde})=\dfrac{4}{10}=\dfrac{2}{5}`, R`\text{\textquotedblleft{}2 de cada 5 bolas\textquotedblright{}}`], say: R`¡Genial! La probabilidad de sacar una bola verde es $\dfrac{2}{5}$. 🎉 Escríbela en **«Respuesta»** y prueba **«Simular»**.` }
+                ]
+            },
+            {
+                id: 5, orig: 5, emoji: '🔵', color: '#ffb800', tag: 'Urna · bola azul', short: 'Urna: bola azul', kind: 'urn',
+                p: { colors: [{ k: 'amarilla', pl: 'amarillas', n: 8, hex: '#ffd000', fav: false }, { k: 'azul', pl: 'azules', n: 10, hex: '#2f7bff', fav: true }], seed: 11 },
+                pc: { tot: 18, fav: 10 }, ans: { n: 5, d: 9, tex: fr(5, 9) },
+                stmt: 'En una urna hay 8 bolas amarillas y 10 bolas azules. Se extrae una bola al azar, ¿cuál es la probabilidad de que sea azul?',
+                preview: R`\dfrac{10}{18}=\dfrac{5}{9}`,
+                wrong: [
+                    { n: 4, d: 9, msg: 'Esa es la probabilidad de sacar una bola **amarilla** ($\\tfrac{8}{18}$). Nosotros queremos la **azul**.' },
+                    { n: 5, d: 4, msg: 'Comparaste azules con amarillas (10 y 8). El **total** son **todas** las bolas: 8 + 10 = 18.' },
+                    { n: 10, d: 8, msg: 'Comparaste azules con amarillas (10 y 8). El **total** son **todas** las bolas: 8 + 10 = 18.' }
+                ],
+                reto: { q: 'En la misma urna, ¿cuál es la probabilidad de que la bola extraída sea amarilla?', pre: R`P=`, k: 4 / 9, kTex: fr(4, 9), hint: 'Hay 8 bolas amarillas de 18 en total: $\\tfrac{8}{18}$.', aria: 'Probabilidad (fracción)' },
+                steps: [
+                    { ph: 'intro', t: 'Leemos el problema', tex: [R`\text{Urna: 8 bolas amarillas y 10 bolas azules}`, R`A:\ \text{\textquotedblleft{}la bola extraída es azul\textquotedblright{}}`], say: R`Mira la **urna transparente**: hay bolas amarillas y azules. Toca **«Sacar una bola»**. Queremos que sea **azul**.` },
+                    { ph: 'total', t: 'Casos totales: todas las bolas', tex: [R`8+10=18`, R`\text{casos totales}=18`], say: R`Contamos **todas** las bolas: $8+10=18$. ¡Son **18 casos totales**!` },
+                    { ph: 'classify', t: 'Separamos por colores', tex: [R`\color{#b45309}{\text{amarillas: }8}\quad\to\quad \dfrac{8}{18}`, R`\color{#1d4ed8}{\text{azules: }10}\quad\to\quad \dfrac{10}{18}`, R`\dfrac{8}{18}+\dfrac{10}{18}=\dfrac{18}{18}=1\ \checkmark`], say: R`Las **azules** se iluminan y las **amarillas** se apagan. **Amarillas** $\dfrac{8}{18}$ y **azules** $\dfrac{10}{18}$: ¡juntas suman 1 entero!` },
+                    { ph: 'fav', t: 'Casos favorables', tex: [R`\text{bolas azules}=10`, R`\text{casos favorables}=10`], say: R`Queremos la **azul**: contamos las bolas azules, de **1 a 10**. ¡Hay **10 casos favorables**!` },
+                    { ph: 'formula', t: 'Escribimos la probabilidad', tex: [R`P(\text{azul})=\dfrac{\text{casos favorables}}{\text{casos totales}}`, R`P(\text{azul})=\dfrac{10}{18}`], say: R`**Favorables arriba (10)**, **totales abajo (18)**: $\dfrac{10}{18}$.`, trap: R`**Ojo:** abajo va el **18** (todas las bolas), no el 8 (solo las amarillas).` },
+                    { ph: 'simplify', t: 'Simplificamos', tex: [R`\dfrac{10}{18}=\dfrac{10\div2}{18\div2}=\dfrac{5}{9}`], say: R`Agrupamos las 18 bolas de **2 en 2**: salen **9 grupos** y las azules son **5 grupos**. Entonces $\dfrac{10}{18}=\dfrac{5}{9}$.` },
+                    { ph: 'final', final: true, t: 'Respuesta', tex: [R`P(\text{azul})=\dfrac{10}{18}=\dfrac{5}{9}`, R`\text{\textquotedblleft{}5 de cada 9 bolas\textquotedblright{}}`], say: R`¡Excelente! La probabilidad de sacar una bola azul es $\dfrac{5}{9}$. 🎉 Escríbela en **«Respuesta»** y prueba **«Simular»**.` }
+                ]
+            },
+            {
+                // PROVISIONAL: orig 7 (foto borrosa). Texto más probable: «Se lanza un dado, ¿cuál es la probabilidad de obtener un número compuesto?»
+                id: 6, orig: 7, provisional: true, fuente: 'foto borrosa (foto3_borrosa.jpg)', emoji: '🔠', color: '#a855f7', tag: 'Dado · compuesto', short: 'Dado: número compuesto', kind: 'die',
+                p: { fav: [4, 6], neu: [1], neuLab: 'el 1: ni primo ni compuesto', prime: [2, 3, 5], set: 'compuestos', adj: 'compuesto' },
+                pc: { tot: 6, fav: 2 }, ans: { n: 1, d: 3, tex: fr(1, 3) },
+                stmt: 'Se lanza un dado, ¿cuál es la probabilidad de obtener un número compuesto?',
+                preview: R`\dfrac{2}{6}=\dfrac{1}{3}`,
+                wrong: [
+                    { n: 1, d: 2, msg: 'Contaste los **primos** (2, 3, 5) o incluiste el 1. El **1 no es compuesto** y los primos tampoco.' },
+                    { n: 1, d: 6, msg: 'Faltan casos: los compuestos son **4 y 6**.' },
+                    { n: 2, d: 3, msg: 'Eso es 4 favorables. Solo el **4** y el **6** son compuestos.' }
+                ],
+                reto: { q: 'Con un dado, ¿cuál es la probabilidad de obtener un número primo?', pre: R`P=`, k: 1 / 2, kTex: fr(1, 2), hint: 'Los primos del dado son 2, 3 y 5: 3 casos de 6.', aria: 'Probabilidad (fracción)' },
+                steps: [
+                    { ph: 'intro', t: 'Leemos el problema', tex: [R`\text{Lanzamos un dado de 6 caras}`, R`A:\ \text{\textquotedblleft{}sale un número compuesto\textquotedblright{}}`], say: R`Lanzamos un **dado**. Toca **«Lanzar el dado»**. Queremos un número **compuesto**: el que tiene **más de 2 divisores**.` },
+                    { ph: 'total', t: 'Casos totales', tex: [R`\Omega=\{1,\,2,\,3,\,4,\,5,\,6\}`, R`\text{casos totales}=6`], say: R`Contamos las caras del dado: **1, 2, 3, 4, 5 y 6**. ¡Son **6 casos totales**!` },
+                    { ph: 'classify', t: '¿Cuáles son compuestos?', tex: [R`\text{Compuesto: más de 2 divisores}`, R`4:\{1,2,4\}\quad 6:\{1,2,3,6\}\ \checkmark`, R`2,\,3,\,5\ \to\ \text{primos (2 divisores)}`, R`1:\{1\}\ \to\ \text{ni primo ni compuesto}`], say: R`Los **compuestos** tienen **más de 2 divisores**: el **4** y el **6** (iluminados). Los **primos** 2, 3 y 5 (en celeste) no. El **1** (gris) no es primo ni compuesto.`, note: R`El **1** tiene un solo divisor: no es primo (necesita 2) ni compuesto (necesita más de 2). Es un error común contarlo como compuesto.` },
+                    { ph: 'fav', t: 'Casos favorables', tex: [R`A=\{4,\,6\}`, R`\text{casos favorables}=2`], say: R`Contamos las caras iluminadas: **1, 2**. ¡Hay **2 casos favorables**!` },
+                    { ph: 'formula', t: 'Escribimos la probabilidad', tex: [R`P(A)=\dfrac{\text{casos favorables}}{\text{casos totales}}`, R`P(A)=\dfrac{2}{6}`], say: R`**Favorables arriba (2)**, **totales abajo (6)**: $\dfrac{2}{6}$.` },
+                    { ph: 'simplify', t: 'Simplificamos', tex: [R`\dfrac{2}{6}=\dfrac{2\div2}{6\div2}=\dfrac{1}{3}`], say: R`Agrupamos las 6 caras de **2 en 2**: salen **3 grupos** y los compuestos son **1 grupo**. Entonces $\dfrac{2}{6}=\dfrac{1}{3}$.` },
+                    { ph: 'final', final: true, t: 'Respuesta', tex: [R`P(A)=\dfrac{2}{6}=\dfrac{1}{3}`, R`\text{\textquotedblleft{}1 de cada 3 lanzamientos\textquotedblright{}}`], say: R`¡Lo lograste! La probabilidad de un número compuesto es $\dfrac{1}{3}$. 🎉 Escríbela en **«Respuesta»**.` }
+                ]
+            },
+            {
+                // PROVISIONAL: orig 8 (foto borrosa). Texto más probable: «¿Cuál es la probabilidad de obtener dos caras al lanzar dos monedas?»
+                id: 7, orig: 8, provisional: true, fuente: 'foto borrosa (foto3_borrosa.jpg)', emoji: '🪙', color: '#00f0ff', tag: 'Dos monedas', short: 'Dos monedas: dos caras', kind: 'coins',
+                p: {},
+                pc: { tot: 4, fav: 1 }, ans: { n: 1, d: 4, tex: fr(1, 4) },
+                stmt: '¿Cuál es la probabilidad de obtener dos caras al lanzar dos monedas?',
+                preview: R`\dfrac{1}{4}`,
+                wrong: [
+                    { n: 1, d: 2, msg: 'Eso es para **una sola moneda**. Con dos monedas hay **4** resultados posibles.' },
+                    { n: 1, d: 3, msg: 'No son 3 resultados: mira el árbol, ¡son **4** (CC, CS, SC, SS)!' },
+                    { n: 3, d: 4, msg: 'Eso es «**al menos una** cara». Nosotros queremos **dos** caras.' }
+                ],
+                reto: { q: 'Al lanzar dos monedas, ¿cuál es la probabilidad de obtener una cara y un sello (en cualquier orden)?', pre: R`P=`, k: 1 / 2, kTex: fr(1, 2), hint: 'Mira el árbol: CS y SC sirven. Son 2 casos de 4.', aria: 'Probabilidad (fracción)' },
+                steps: [
+                    { ph: 'intro', t: 'Leemos el problema', tex: [R`\text{Lanzamos 2 monedas}`, R`A:\ \text{\textquotedblleft{}salen dos caras\textquotedblright{}}`], say: R`Lanzamos **dos monedas**. Toca **«Lanzar 2 monedas»** y mira cómo giran. Usaremos **C = cara** y **S = sello**. Queremos **dos caras**.` },
+                    { ph: 'total', t: 'Casos totales: el árbol', tex: [R`\Omega=\{CC,\ CS,\ SC,\ SS\}`, R`2\times2=4\ \to\ \text{casos totales}=4`], say: R`En el **árbol**, cada moneda se abre en **2 ramas**: cara o sello. Salen **4 resultados**: **CC, CS, SC, SS**. ¡Son **4 casos totales**!` },
+                    { ph: 'fav', t: 'Casos favorables', tex: [R`A=\{CC\}`, R`\text{casos favorables}=1`], say: R`Solo **un camino** da cara y cara: **CC**. ¡Míralo iluminado! Hay **1 caso favorable**.` },
+                    { ph: 'formula', t: 'Escribimos la probabilidad', tex: [R`P(A)=\dfrac{\text{casos favorables}}{\text{casos totales}}`, R`P(A)=\dfrac{1}{4}`, R`\text{Por ramas: }\dfrac{1}{2}\cdot\dfrac{1}{2}=\dfrac{1}{4}`], say: R`**Favorables arriba (1)**, **totales abajo (4)**: $\dfrac{1}{4}$. También sale **multiplicando las ramas**: $\dfrac12\cdot\dfrac12=\dfrac14$.` },
+                    { ph: 'simplify', t: '¿Se puede simplificar?', tex: [R`\text{divisores de 1: }1`, R`\text{divisores de 4: }1,\,2,\,4`, R`\text{solo comparten el 1}\ \to\ \dfrac{1}{4}\ \text{ya está simplificada}`], say: R`El **1** y el **4** solo comparten el divisor 1, así que $\dfrac{1}{4}$ **ya está simplificada**. ¡No hay que hacer nada más!` },
+                    { ph: 'final', final: true, t: 'Respuesta', tex: [R`P(A)=\dfrac{1}{4}`, R`\text{\textquotedblleft{}1 de cada 4 lanzamientos\textquotedblright{}}`], say: R`¡Excelente! La probabilidad de obtener dos caras es $\dfrac{1}{4}$. 🎉 Escríbela en **«Respuesta»** y prueba **«Simular»**.` }
+                ]
+            }
+        ];
+
+
+        // =========================================================================
+        // 7. GRÁFICOS GEOMÉTRICOS DINÁMICOS (SVG exacto, sincronizado con los pasos)
+        // =========================================================================
+        const SceneWrap = ({ children, className = '' }) => <div className={`scene-h relative flex flex-col gap-1.5 sm:gap-2 min-h-0 ${className}`}>{children}</div>;
+        const Panel = ({ children, className = '' }) => <div className={`rounded-2xl bg-white border-2 border-slate-200 shadow-sm p-2 sm:p-2.5 ${className}`}>{children}</div>;
+        const BtnRow = ({ children, className = '' }) => <div className={`flex flex-wrap gap-2 items-center ${className}`}>{children}</div>;
+        const DEG = Math.PI / 180;
+        const pt = (cx, cy, r, a) => [cx + r * Math.cos(a * DEG), cy - r * Math.sin(a * DEG)];
+        const circleD = (cx, cy, r) => `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
+        const sectorD = (cx, cy, r, a0, a1) => {
+            if (a1 - a0 >= 359.99) return circleD(cx, cy, r);
+            if (a1 - a0 < 0.01) a1 = a0 + 0.01;
+            const [x0, y0] = pt(cx, cy, r, a0), [x1, y1] = pt(cx, cy, r, a1);
+            return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 0 ${x1} ${y1} Z`;
+        };
+        const arcD = (cx, cy, r, a0, a1) => {
+            if (a1 - a0 < 0.01) a1 = a0 + 0.01;
+            if (a1 - a0 >= 359.99) a1 = a0 + 359.99;
+            const [x0, y0] = pt(cx, cy, r, a0), [x1, y1] = pt(cx, cy, r, a1);
+            return `M ${x0} ${y0} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 0 ${x1} ${y1}`;
+        };
+        const angOf = (x0, y0, x1, y1) => Math.atan2(-(y1 - y0), x1 - x0) / DEG;
+        const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const MT = '#a3125f';
+        const NEON = { cyan: '#00b8f0', mag: '#ff2e93', yel: '#ffd000', em: '#10b981', cor: '#ff6b4a', vio: '#7c3aed', ink: '#1e1b4b', org: '#ff9a00' };
+        const INK = { '#00c8ff': '#0369a1', '#ff3df2': '#a21caf', '#c6ff00': '#4d7c0f', '#ffb800': '#b45309', '#a855f7': '#6d28d9', '#22e07a': '#047857', '#ff6b4a': '#c2410c', '#00f0ff': '#0e7490' };
+
+        const useAnim = (ms) => {
+            const [t, setT] = useState(null); const raf = useRef(null);
+            useEffect(() => () => cancelAnimationFrame(raf.current), []);
+            const play = useCallback(() => {
+                cancelAnimationFrame(raf.current); const t0 = performance.now();
+                const tick = (now) => { const k = Math.min(1, (now - t0) / ms); setT(k); if (k < 1) raf.current = requestAnimationFrame(tick); };
+                raf.current = requestAnimationFrame(tick);
+            }, [ms]);
+            const stop = useCallback(() => { cancelAnimationFrame(raf.current); setT(null); }, []);
+            return [t, play, stop];
+        };
+
+        // ---------- Piezas SVG ----------
+        const GeoBox = ({ w, h, children, label }) => (
+            <div className="viz-box relative" style={{ '--ar': `${w} / ${h}` }}>
+                <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" role="img" aria-label={label}>
+                    <defs>
+                        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                        <radialGradient id="gMag" cx="50%" cy="40%" r="70%"><stop offset="0%" stopColor="#ff9be0" /><stop offset="55%" stopColor="#ff3df2" /><stop offset="100%" stopColor="#ff2e93" /></radialGradient>
+                        <radialGradient id="gCyan" cx="50%" cy="40%" r="70%"><stop offset="0%" stopColor="#e0fbff" /><stop offset="100%" stopColor="#7de3ff" /></radialGradient>
+                        <radialGradient id="gLime" cx="40%" cy="40%" r="75%"><stop offset="0%" stopColor="#f4ffd0" /><stop offset="100%" stopColor="#c6ff00" /></radialGradient>
+                        <radialGradient id="gYel" cx="50%" cy="40%" r="70%"><stop offset="0%" stopColor="#fff8cc" /><stop offset="100%" stopColor="#ffd84d" /></radialGradient>
+                        <radialGradient id="gVio" cx="30%" cy="70%" r="80%"><stop offset="0%" stopColor="#efe6ff" /><stop offset="100%" stopColor="#c4a7ff" /></radialGradient>
+                        <radialGradient id="gEm" cx="50%" cy="40%" r="70%"><stop offset="0%" stopColor="#d1fae5" /><stop offset="100%" stopColor="#5eead4" /></radialGradient>
+                        <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f97316" /><stop offset="100%" stopColor="#b45309" /></linearGradient>
+                        <linearGradient id="gGround" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#fef08a" /><stop offset="50%" stopColor="#fffbeb" /><stop offset="100%" stopColor="#fef08a" /></linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width={w - 4} height={h - 4} rx="22" fill="#fbf7ff" stroke="#ede9fe" strokeWidth="3" />
+                    {children}
+                </svg>
+            </div>
+        );
+        const Lbl = ({ x, y, children, color = NEON.ink, size = 20, anchor = 'middle', className = '' }) => (
+            <text x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontSize={size} fill={color} stroke="#ffffff" strokeWidth={size * 0.3} strokeLinejoin="round" className={className}>{children}</text>
+        );
+        const Dot = ({ x, y, color = NEON.ink, r = 5 }) => <circle cx={x} cy={y} r={r} fill={color} stroke="#fff" strokeWidth={2} />;
+        const Seg = ({ a, b, color, w = 4, dash, className = '', glow = false }) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={w} strokeLinecap="round" strokeDasharray={dash} className={`geo-t ${className}`} filter={glow ? 'url(#soft)' : undefined} />;
+        // Marca de ángulo entre las direcciones a0 y a1 (grados, sentido antihorario)
+        const AngleMark = ({ v, a0, a1, r = 34, color = NEON.vio, label, lr, size = 18, fill = 'none' }) => {
+            const m = (a0 + a1) / 2, [lx, ly] = pt(v[0], v[1], lr || r + 22, m);
+            return (
+                <g className="geo-in">
+                    {fill !== 'none' && <path d={sectorD(v[0], v[1], r, a0, a1)} fill={fill} opacity={0.35} />}
+                    <path d={arcD(v[0], v[1], r, a0, a1)} fill="none" stroke={color} strokeWidth={3.5} />
+                    {label && <Lbl x={lx} y={ly} color={color} size={size}>{label}</Lbl>}
+                </g>
+            );
+        };
+        // Marca de ángulo recto en v entre las direcciones a0 y a1
+        const RightMark = ({ v, a0, a1, s = 16, color = NEON.ink }) => {
+            const p1 = pt(v[0], v[1], s, a0), p3 = pt(v[0], v[1], s, a1);
+            const p2 = [p1[0] + p3[0] - v[0], p1[1] + p3[1] - v[1]];
+            return <path className="geo-in" d={`M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} L ${v[0]} ${v[1]} Z`} fill={NEON.yel} stroke={color} strokeWidth={2.5} />;
+        };
+        // Etiqueta en el punto medio de un segmento, desplazada perpendicularmente
+        const SideLbl = ({ a, b, off = 20, children, color = NEON.ink, size = 19 }) => {
+            const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+            return <Lbl x={mx - dy / L * off} y={my + dx / L * off} color={color} size={size} className="geo-in">{children}</Lbl>;
+        };
+        const Badge = ({ x, y, children, color = NEON.mag, size = 22 }) => {
+            const w = String(children).length * size * 0.56 + 26, h = size * 1.75;
+            return (
+                <g className="animate-popIn" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                    <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill="#ffffff" stroke={color} strokeWidth={3.5} filter="url(#soft)" />
+                    <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize={size} fill={color}>{children}</text>
+                </g>
+            );
+        };
+        const Region = ({ d, fin, base = 'url(#gCyan)', stroke = NEON.cyan, sw = 4, rule, op = 1 }) => (
+            <path d={d} fill={fin ? 'url(#gMag)' : base} fillRule={rule} fillOpacity={fin ? 0.92 : op} stroke={fin ? '#c026d3' : stroke} strokeWidth={sw} strokeLinejoin="round"
+                filter={fin ? 'url(#glow)' : undefined} className={`geo-t ${fin ? 'glow-pulse' : ''}`} />
+        );
+        const piStr = (k) => (k === 1 ? '' : String(k)) + 'π';
+        const u2 = (u) => u + '²';
+
+
+
+        // =========================================================================
+        // 7b. UTILIDADES DE PROBABILIDAD: marco común, votación A–E, reto y simulador de N ensayos
+        // =========================================================================
+        const useMedia = (q) => {
+            const [m, setM] = useState(() => window.matchMedia(q).matches);
+            useEffect(() => { const mm = window.matchMedia(q); const h = () => setM(mm.matches); mm.addEventListener('change', h); h(); return () => mm.removeEventListener('change', h); }, [q]);
+            return m;
+        };
+        const useAfter = () => {
+            const t = useRef([]);
+            useEffect(() => () => t.current.forEach(clearTimeout), []);
+            return useCallback((fn, ms) => { t.current.push(setTimeout(fn, ms)); }, []);
+        };
+        const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+        const nt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+        const fracTex = (a, b) => { const g = gcd(a, b); return g > 1 ? R`\dfrac{${nt(a)}}{${nt(b)}}=\dfrac{${nt(a / g)}}{${nt(b / g)}}` : R`\dfrac{${nt(a)}}{${nt(b)}}`; };
+
+        // ---- Fases del gráfico: cada paso de data.js declara su fase (ph) y el gráfico la sigue ----
+        const phIdx = (ex, step) => PH_ORDER.indexOf(ex.steps[step].ph);
+        const reached = (ex, step, ph) => phIdx(ex, step) >= PH_ORDER.indexOf(ph);
+        const isPh = (ex, step, ph) => ex.steps[step].ph === ph;
+        // Contador animado: cuenta 1, 2, 3… al entrar a la fase; antes vale 0 y después vale n
+        const usePhaseCount = (ex, step, ph, n, ms = 420) => {
+            const cur = isPh(ex, step, ph), got = reached(ex, step, ph);
+            const [k, setK] = useState(got ? n : 0);
+            useEffect(() => {
+                if (!cur) { setK(got ? n : 0); return; }
+                setK(0); let i = 0;
+                const id = setInterval(() => { i++; setK(i); if (i >= n) clearInterval(id); }, ms);
+                return () => clearInterval(id);
+            }, [cur, got, n, step]);
+            return k;
+        };
+        const buildChips = (ex, step, fav, tot) => {
+            fav = fav === undefined ? ex.pc.fav : fav; tot = tot === undefined ? ex.pc.tot : tot;
+            return [
+                { l: 'Casos totales', v: R`${tot}`, c: '#7c3aed', on: reached(ex, step, 'total') },
+                { l: 'Casos favorables', v: R`${fav}`, c: '#ff2e93', on: reached(ex, step, 'fav') },
+                { l: 'Probabilidad', v: R`${fracTex(fav, tot).replace(/\\dfrac/g, '\\tfrac')}`, c: '#059669', on: reached(ex, step, 'formula') }
+            ];
+        };
+
+        const HtmlBox = ({ children, className = '' }) => (
+            <div className="viz-box relative"><div className={`vb-in flex ${className}`}>{children}</div></div>
+        );
+
+        // ---------- Reto en la pizarra (acepta 1/3 · 0,33 · 33 %) ----------
+        const parseNum = (s) => {
+            let t = String(s).replace(/\s/g, '').replace(/,/g, '.'); let pc = false;
+            if (t.endsWith('%')) { pc = true; t = t.slice(0, -1); }
+            let v = NaN;
+            if (/^\d+(\.\d+)?\/\d+(\.\d+)?$/.test(t)) { const [a, b] = t.split('/').map(Number); v = b ? a / b : NaN; }
+            else if (/^\d*\.?\d+$/.test(t)) v = Number(t);
+            return pc ? v / 100 : v;
+        };
+        const Reto = ({ ex, say }) => {
+            const rt = ex.reto;
+            const [v, setV] = useState(''); const [res, setRes] = useState(null);
+            const check = () => {
+                const n = parseNum(v), k = rt.k;
+                const ok = Number.isFinite(n) && Math.abs(n - k) <= 1e-9 + 0.012 * k; setRes(ok); sfx(ok ? 'success' : 'pop-reverse');
+                say(ok ? R`¡Correcto! La respuesta es $${rt.kTex}$. ¡Aplausos para quien salió a la pizarra! 👏` : R`Casi… ${rt.hint} ¡Inténtalo otra vez! 💪`);
+            };
+            return (
+                <Panel className="flex flex-col gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-black text-[#7c3aed] text-xs sm:text-sm uppercase tracking-wider">🎯 Reto en la pizarra</span>
+                        <span className="text-xs sm:text-sm font-extrabold text-slate-700 m-dark flex-1 min-w-[12rem]"><Tx text={rt.q} /></span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="flex flex-wrap items-center gap-1.5 m-scene">
+                            {rt.pre && <Tex tex={rt.pre} />}
+                            <input value={v} onChange={(e) => { setV(e.target.value); setRes(null); }} onKeyDown={(e) => { if (e.key === 'Enter' && v.trim()) check(); }} inputMode="text" aria-label={rt.aria}
+                                placeholder="p. ej. 1/3" className="reto-input w-32 rounded-xl border-[3px] border-[#c4b5fd] focus:border-[#ff2e93] outline-none text-center font-black text-xl text-slate-900 bg-[#faf5ff]" />
+                        </span>
+                        <BigBtn kind="lime" small onClick={check} disabled={!v.trim()}>✔ Comprobar</BigBtn>
+                        {res !== null && <span className={`font-black text-sm sm:text-base animate-popIn ${res ? 'text-emerald-600' : 'text-rose-600 animate-shake'}`}>{res ? '✅ ¡Correcto!' : '❌ Intenta otra vez'}</span>}
+                    </div>
+                </Panel>
+            );
+        };
+
+
+        // ---------- Respuesta escrita (como el recuadro «Respuesta:» de la hoja): acepta fracciones equivalentes ----------
+        const parseFracText = (s) => {
+            let t = String(s).replace(/\s/g, '').replace(/[⁄∕÷]/g, '/').replace(/,/g, '.');
+            let m = t.match(/^(\d+)\/(\d+)$/);
+            if (m) return +m[2] > 0 ? { kind: 'frac', n: +m[1], d: +m[2], v: +m[1] / +m[2] } : null;
+            m = t.match(/^(\d*\.?\d+)(%?)$/);
+            if (m) return { kind: 'num', v: m[2] ? +m[1] / 100 : +m[1] };
+            return null;
+        };
+        // Devuelve { res: 'ok' | 'equiv' | 'num' | 'ojo' | 'bad' | 'empty', msg }
+        const gradeAnswer = (ex, text) => {
+            const { n, d } = ex.ans, P = n / d;
+            if (!String(text).trim()) return { res: 'empty', msg: 'Escribe tu respuesta como fracción, por ejemplo **3/6**.' };
+            const parts = String(text).split('=').map(x => x.trim()).filter(x => x !== '');
+            const ps = parts.map(parseFracText);
+            if (!ps.length || ps.some(x => !x)) return { res: 'bad', msg: 'No entiendo esa respuesta. Escríbela como fracción: **favorables/totales**, por ejemplo **3/6**.' };
+            if (ps.some(x => Math.abs(x.v - ps[0].v) > 1e-9)) return { res: 'ojo', msg: R`¡Ojo! Eso **no es una igualdad**: ${ps.map((x, i) => x.kind === 'frac' ? `$\\dfrac{${x.n}}{${x.d}}$` : parts[i]).join(' y ')} no valen lo mismo. Escribe **una sola fracción**: **favorables** arriba y **totales** abajo.` };
+            const a = ps[ps.length - 1];
+            if (Math.abs(a.v - P) > (a.kind === 'num' ? 0.005 : 1e-9)) {
+                const hit = a.kind === 'frac' ? (ex.wrong || []).find(w => w.n * a.d === w.d * a.n) : null;
+                if (hit) return { res: 'bad', msg: hit.msg };
+                if (a.v > 1) return { res: 'bad', msg: 'Una probabilidad **nunca es mayor que 1**: los favorables van arriba y son menos que los totales.' };
+                return { res: 'bad', msg: 'Todavía no. Mira el gráfico: cuenta los **casos favorables** (arriba) y los **casos totales** (abajo).' };
+            }
+            if (a.kind === 'num') return { res: 'num', msg: R`¡Ese valor es correcto! Ahora escríbelo como **fracción**: $${ex.ans.tex}$.` };
+            if (a.n * d === n * a.d && (a.n !== n || a.d !== d)) return { res: 'equiv', msg: R`¡Muy bien, $\dfrac{${a.n}}{${a.d}}$ **es correcta**! Pero se puede **simplificar**: ¿qué número divide a ${a.n} y a ${a.d}? 🤔` };
+            return { res: 'ok', msg: R`¡Correcto! La probabilidad es $${ex.ans.tex}$. 🎉` };
+        };
+        const AnswerPanel = ({ ex, say }) => {
+            const [v, setV] = useState(''); const [g, setG] = useState(null); const [shown, setShown] = useState(false);
+            const check = () => {
+                const r = gradeAnswer(ex, v); setG(r); setShown(false);
+                sfx(r.res === 'ok' ? 'success' : r.res === 'equiv' || r.res === 'num' ? 'pop' : 'pop-reverse');
+                say(r.msg);
+            };
+            const tone = !g ? '' : g.res === 'ok' ? 'bg-emerald-100 border-emerald-500 text-emerald-800' : g.res === 'equiv' || g.res === 'num' ? 'bg-amber-100 border-amber-500 text-amber-900' : 'bg-rose-100 border-rose-400 text-rose-800';
+            const icon = !g ? '' : g.res === 'ok' ? '✅ ¡Correcto!' : g.res === 'equiv' ? '🟡 Equivalente: ¡simplifica!' : g.res === 'num' ? '🟡 Escríbelo como fracción' : g.res === 'ojo' ? '⚠️ ¡Ojo!' : '❌ Intenta otra vez';
+            return (
+                <Panel className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-black text-[#7c3aed] text-sm sm:text-base uppercase tracking-wider">✍️ Respuesta:</span>
+                        <span className="text-xs sm:text-sm font-bold text-slate-500">Escribe una fracción (favorables/totales)</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <input value={v} onChange={(e) => { setV(e.target.value); setG(null); }} onKeyDown={(e) => { if (e.key === 'Enter') check(); }} inputMode="text" aria-label="Respuesta (fracción)" autoComplete="off"
+                            placeholder="p. ej. 3/6" className="reto-input w-40 max-w-full rounded-xl border-[3px] border-[#c4b5fd] focus:border-[#ff2e93] outline-none text-center font-black text-2xl text-slate-900 bg-[#faf5ff]" />
+                        <BigBtn kind="lime" small onClick={check} disabled={!v.trim()}>✔ Comprobar</BigBtn>
+                        <BigBtn kind="light" small onClick={() => { sfx('pop'); setShown(true); setG(null); say(R`La respuesta es $${ex.ans.tex}$. ¡Mira los pasos para ver por qué!`); }}>💡 Mostrar respuesta</BigBtn>
+                    </div>
+                    {g && <div className={`rounded-xl border-[3px] px-2.5 py-1.5 text-sm sm:text-base font-bold leading-snug animate-popIn ${tone}`}><div className="font-black">{icon}</div><div className="m-dark"><Tx text={g.msg} hl="text-[#be185d]" /></div></div>}
+                    {shown && <div className="rounded-xl border-[3px] border-emerald-500 bg-emerald-50 px-2.5 py-1.5 text-center m-big animate-popIn"><Tex tex={R`P(A)=${ex.ans.tex}`} /></div>}
+                </Panel>
+            );
+        };
+
+        // ---------- Simulador de N ensayos: frecuencia relativa vs probabilidad teórica ----------
+        const isMark = (n) => { const p = Math.pow(10, Math.floor(Math.log10(n))); const m = Math.round(n / p); return Math.abs(m * p - n) < 1e-9 && [1, 2, 3, 5, 7].includes(m); };
+        const SimPanel = ({ sim, say, color = '#ff2e93' }) => {
+            const [st, setSt] = useState({ n: 0, x: 0, hist: [] });
+            const P = sim.fav / sim.tot;
+            const run = (N) => {
+                sfx('swoosh');
+                let n = st.n, x = st.x; const hist = st.hist.slice();
+                for (let i = 0; i < N; i++) { n++; if (sim.trial()) x++; if (isMark(n) || i === N - 1) hist.push({ n, f: x / n }); }
+                setSt({ n, x, hist });
+                say(R`En **${fmt(n)}** intentos salió **${fmt(x)}** veces: $f=\dfrac{${nt(x)}}{${nt(n)}}\approx ${fmt(x / n, 4).replace(',', '{,}')}$, y la teoría dice $P\approx ${fmt(P, 4).replace(',', '{,}')}$. ¡Mientras más intentos, más se parecen! 📈`);
+            };
+            const f = st.n ? st.x / st.n : 0;
+            const W = 340, H = 150, L = 38, Rr = 10, T = 12, B = 26;
+            const xmax = Math.max(10, Math.pow(10, Math.ceil(Math.log10(Math.max(st.n, 10)))));
+            const ymax = Math.min(1, Math.max(P * 2.4, ...st.hist.map(h => h.f * 1.1), 0.02));
+            const X = (n) => L + (Math.log10(n) / Math.log10(xmax)) * (W - L - Rr), Y = (v) => T + (1 - v / ymax) * (H - T - B);
+            const ticks = []; for (let t = 1; t <= xmax; t *= 10) ticks.push(t);
+            return (
+                <Panel className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-black text-[#7c3aed] text-xs sm:text-sm uppercase tracking-wider">🎰 Simula N intentos</span>
+                        <span className="text-xs font-bold text-slate-500 flex-1 min-w-[10rem]">{sim.label}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {[1, 10, 100, 1000, 10000].map(N => <BigBtn key={N} kind={N >= 1000 ? 'hot' : 'cool'} small onClick={() => run(N)}>+ {fmt(N)}</BigBtn>)}
+                        <BigBtn kind="light" small onClick={() => { sfx('pop-reverse'); setSt({ n: 0, x: 0, hist: [] }); }}>↺ Borrar</BigBtn>
+                    </div>
+                    <div className="flex flex-wrap gap-2 items-start">
+                        <div className="grid grid-cols-2 gap-1.5 min-w-[12rem] flex-1">
+                            <Stat label="Intentos" value={fmt(st.n)} color="#7c3aed" />
+                            <Stat label="Favorables" value={fmt(st.x)} color="#ff2e93" />
+                            <Stat label="Frecuencia relativa" value={st.n ? <span>{fmt(f, 4)} <span className="text-[11px] text-slate-500">({fmtPct(f, 2)})</span></span> : '—'} color="#00a3d9" className="col-span-2" />
+                            <Stat label="Probabilidad teórica" value={<span>{fmt(P, 4)} <span className="text-[11px] text-slate-500">({fmtPct(P, 2)})</span></span>} color="#059669" className="col-span-2" />
+                            <Stat label="Diferencia" value={st.n ? fmt(Math.abs(f - P), 4) : '—'} color="#ff9a00" className="col-span-2" />
+                        </div>
+                        <svg viewBox={`0 0 ${W} ${H}`} className="flex-1 min-w-[13rem] max-w-[26rem]" role="img" aria-label="Frecuencia relativa acumulada comparada con la probabilidad teórica">
+                            <rect x="1" y="1" width={W - 2} height={H - 2} rx="12" fill="#faf5ff" stroke="#ddd6fe" strokeWidth="2" />
+                            <line x1={L} y1={H - B} x2={W - Rr} y2={H - B} stroke="#94a3b8" strokeWidth="2" /><line x1={L} y1={T} x2={L} y2={H - B} stroke="#94a3b8" strokeWidth="2" />
+                            {ticks.map(t => <g key={t}><line x1={X(t)} y1={H - B} x2={X(t)} y2={H - B + 4} stroke="#94a3b8" strokeWidth="2" /><text x={X(t)} y={H - 8} textAnchor="middle" fontSize="11" fill="#64748b" stroke="none">{fmt(t)}</text></g>)}
+                            <text x={W - Rr} y={H - 8} textAnchor="end" fontSize="10" fill="#7c3aed" stroke="none">n (intentos)</text>
+                            {[0, 0.5, 1].map(q => <g key={q}><line x1={L - 4} y1={Y(ymax * q)} x2={L} y2={Y(ymax * q)} stroke="#94a3b8" strokeWidth="2" /><text x={L - 6} y={Y(ymax * q) + 4} textAnchor="end" fontSize="10" fill="#64748b" stroke="none">{fmt(ymax * q, ymax < 0.1 ? 3 : 2)}</text></g>)}
+                            <line x1={L} y1={Y(P)} x2={W - Rr} y2={Y(P)} stroke="#10b981" strokeWidth="3" strokeDasharray="7 5" />
+                            <text x={W - Rr - 2} y={Y(P) - 5} textAnchor="end" fontSize="11" fill="#047857" stroke="none">P teórica</text>
+                            {st.hist.length > 0 && <polyline fill="none" stroke={color} strokeWidth="3.5" strokeLinejoin="round" points={st.hist.map(h => `${X(h.n)},${Y(h.f)}`).join(' ')} />}
+                            {st.hist.map((h, i) => <circle key={i} cx={X(h.n)} cy={Y(h.f)} r="3.5" fill={color} stroke="#fff" strokeWidth="1.5" />)}
+                            {!st.hist.length && <text x={(L + W) / 2} y={H / 2} textAnchor="middle" fontSize="13" fill="#7c3aed" stroke="none">Pulsa «+ 100» o «+ 10 000» ✨</text>}
+                        </svg>
+                    </div>
+                </Panel>
+            );
+        };
+
+
+        // ---------- Marco común de cada escena ----------
+        const SceneFrame = ({ ex, step, say, title, render, chips, extraBtns, sim }) => {
+            const [aux, setAux] = useState(true);
+            const [panel, setPanel] = useState(null);
+            const fin = step >= ex.steps.length - 1;
+            const ink = INK[ex.color] || '#7c3aed';
+            const tog = (p) => { sfx('pop'); setPanel(o => (o === p ? null : p)); };
+            const panelRef = useRef(null);
+            useEffect(() => { if (panel && panelRef.current) panelRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [panel]);
+            return (
+                <SceneWrap>
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                        <SceneTitle color={ink}>{title}</SceneTitle>
+                        <span className="text-xs sm:text-sm font-black text-slate-500">{fin ? '✨ ¡Probabilidad lista!' : `Paso ${step + 1} de ${ex.steps.length}`}</span>
+                    </div>
+                    {render({ aux, fin })}
+                    <div className="flex flex-wrap gap-1.5 items-stretch">
+                        {chips.map((c, i) => <div key={i} className={`flex items-center gap-1 rounded-xl bg-white border-[3px] px-1.5 min-h-[44px] ${c.on ? 'animate-popIn' : 'opacity-70'}`} style={{ borderColor: c.c }}><span className="text-[10px] sm:text-xs font-black uppercase tracking-wider leading-tight" style={{ color: c.c }}>{c.l}</span><span className="font-black text-slate-900 m-scene">{c.on ? <Tex tex={c.v} /> : '?'}</span></div>)}
+                        <div className="flex flex-wrap gap-1.5 items-center">
+                            <BigBtn kind="cool" small onClick={() => { sfx('pop'); setAux(a => !a); }}>🔍 Ayudas {aux ? '✔' : '✖'}</BigBtn>
+                            {extraBtns}
+                            <BigBtn kind={panel === 'ans' ? 'violet' : 'lime'} small onClick={() => tog('ans')}>✍️ Respuesta</BigBtn>
+                            <BigBtn kind={panel === 'sim' ? 'violet' : 'hot'} small onClick={() => tog('sim')}>🎰 Simular</BigBtn>
+                            <BigBtn kind={panel === 'reto' ? 'violet' : 'lime'} small onClick={() => tog('reto')}>🎯 Reto</BigBtn>
+                        </div>
+                    </div>
+                    <div ref={panelRef}>
+                        {panel === 'ans' && <AnswerPanel ex={ex} say={say} />}
+                        {panel === 'sim' && sim && <SimPanel key={sim.id || 'sim'} sim={sim} say={say} />}
+                        {panel === 'reto' && <Reto ex={ex} say={say} />}
+                    </div>
+                </SceneWrap>
+            );
+        };
+
+        // ---------- Dado 3D (CSS 3D: gira de verdad y cae en la cara elegida) ----------
+        const PIPS = { 1: [[50, 50]], 2: [[27, 27], [73, 73]], 3: [[27, 27], [50, 50], [73, 73]], 4: [[27, 27], [73, 27], [27, 73], [73, 73]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[27, 24], [73, 24], [27, 50], [73, 50], [27, 76], [73, 76]] };
+        const DIE_T = { 1: [0, 0], 6: [0, 180], 2: [-90, 0], 5: [90, 0], 3: [0, -90], 4: [0, 90] };
+        const DIE_TONES = { mag: ['#ff7ae0', '#a21caf'], cyan: ['#4de4ff', '#6d28d9'], lime: ['#ffe14d', '#ff6b4a'], org: ['#ffd04d', '#ff3d8b'] };
+        const PipsSvg = ({ n, pip = '#fff', r = 10 }) => (
+            <svg viewBox="0 0 100 100" aria-hidden="true">{PIPS[n].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={r} fill={pip} stroke="rgba(60,10,90,0.35)" strokeWidth="2" />)}</svg>
+        );
+        const Die3D = ({ v, nonce, tone = 'mag', glow = false, size = 'min(52cqw, 60cqh)' }) => {
+            const [a, setA] = useState(() => ({ x: DIE_T[v][0], y: DIE_T[v][1] }));
+            const first = useRef(true);
+            useEffect(() => {
+                if (first.current) { first.current = false; return; }
+                setA(o => { const [tx, ty] = DIE_T[v]; return { x: tx + 360 * Math.ceil((o.x - tx) / 360 + 2), y: ty + 360 * Math.ceil((o.y - ty) / 360 + 2) }; });
+            }, [nonce]);
+            const [c0, c1] = DIE_TONES[tone];
+            return (
+                <div className={`die-stage w-full h-full ${glow ? 'die-glow' : ''}`} style={{ '--s': size }}>
+                    <div className="flex flex-col items-center">
+                        <div className="die-persp"><div className="die-tilt"><div className="die-cube" style={{ transform: `rotateX(${a.x}deg) rotateY(${a.y}deg)` }} data-face={v}>
+                            {[1, 2, 3, 4, 5, 6].map(n => <div key={n} className={`die-face die-f${n}`} style={{ background: `linear-gradient(135deg, ${c0}, ${c1})` }}><PipsSvg n={n} /></div>)}
+                        </div></div></div>
+                        <div className="die-shadow" />
+                    </div>
+                </div>
+            );
+        };
+        const DieTile = ({ n, bg, bd, pip = '#fff', dim = false, ring = false, check = false, glow = false, onClick, label }) => (
+            <button onClick={onClick} aria-label={label || `Cara ${n}`} title={label || `Cara ${n}`}
+                className="tile-btn relative shrink-0 rounded-xl border-[3px] p-0.5 flex items-center justify-center"
+                style={{ width: 'clamp(44px, 8.5vh, 70px)', height: 'clamp(44px, 8.5vh, 70px)', background: bg, borderColor: ring ? '#ffe600' : bd, opacity: dim ? 0.42 : 1, boxShadow: ring ? '0 0 0 3px #ff2e93, 0 0 16px #ffe600' : glow ? `0 0 14px ${bd}` : 'none', minWidth: 44, minHeight: 44 }}>
+                <svg viewBox="0 0 100 100" className="w-full h-full" aria-hidden="true">{PIPS[n].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={11} fill={pip} stroke="rgba(20,0,60,0.35)" strokeWidth="2.5" />)}</svg>
+                {check && <span className="absolute -top-2 -right-1.5 w-5 h-5 rounded-full bg-[#c6ff00] text-[#0a0322] text-[11px] leading-5 font-black border-2 border-[#0a0322]">✔</span>}
+            </button>
+        );
+
+
+        // =========================================================================
+        // 7c. PIEZAS COMUNES DEL GRÁFICO + ESCENA DEL DADO (problemas 1, 2, 3 y 6)
+        //     El gráfico sigue la fase (ph) de cada paso: intro → total → classify → fav → formula → ojo → simplify → final
+        // =========================================================================
+        const C_FAV = '#ff2e93', C_FAV2 = '#ff9a00', C_COUNT = '#7c3aed', C_PRIME = '#00b8f0', C_NEU = '#94a3b8';
+        const chunk = (arr, n) => { const o = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o; };
+
+        // Ficha pequeña (cara de dado, bola o resultado de monedas) para armar la fracción
+        const Tok = ({ shape = 'sq', bg, bd, lit = true, size = 30, delay = 0, children }) => (
+            <span className="tok inline-flex items-center justify-center font-black animate-popIn shrink-0 text-white"
+                style={{ width: shape === 'pill' ? size * 1.9 : size, height: size, borderRadius: shape === 'ball' ? 9999 : shape === 'pill' ? size / 2 : size * 0.24, background: bg, border: `3px solid ${lit ? bd : '#cbd5e1'}`, opacity: lit ? 1 : 0.4, boxShadow: lit ? `0 0 10px ${bd}` : 'none', animationDelay: `${delay}ms`, fontSize: size * 0.46, lineHeight: 1 }}>{children}</span>
+        );
+        // Construye P = favorables / totales con fichas y luego las agrupa para simplificar
+        const FracStrip = ({ ex, step, tokens, shape = 'sq', size = 30 }) => {
+            const ph = ex.steps[step].ph;
+            if (!['formula', 'simplify', 'final'].includes(ph)) return null;
+            const { tot, fav } = ex.pc, g = gcd(fav, tot), a = fav / g, b = tot / g;
+            const favT = tokens.filter(t => t.fav), rest = tokens.filter(t => !t.fav);
+            const mathF = R`P(A)=\dfrac{${fav}}{${tot}}`;
+            const mathS = g > 1 ? R`\dfrac{${fav}\div${g}}{${tot}\div${g}}=\dfrac{${a}}{${b}}` : R`\dfrac{${fav}}{${tot}}\ \text{(ya simplificada)}`;
+            const mathN = g > 1 ? R`P(A)=\dfrac{${fav}}{${tot}}=\dfrac{${a}}{${b}}` : R`P(A)=\dfrac{${fav}}{${tot}}`;
+            return (
+                <div key={ph} className="shrink-0 rounded-2xl border-[3px] border-[#c4b5fd] bg-white px-2 py-1 flex items-center justify-center gap-2 sm:gap-3 animate-fadeUp" aria-label="Fracción: favorables sobre totales">
+                    {ph === 'formula' ? (
+                        <>
+                            <div className="flex flex-col items-center gap-1 min-w-0">
+                                <div className="flex flex-wrap justify-center gap-1">{favT.map((t, i) => <Tok key={t.id} shape={shape} size={size} bg={t.bg} bd={t.bd} delay={i * 110}>{t.node}</Tok>)}</div>
+                                <div className="h-[5px] w-full rounded bg-[#1e1b4b]" />
+                                <div className="flex flex-wrap justify-center gap-1">{tokens.map((t, i) => <Tok key={t.id} shape={shape} size={size} bg={t.bg} bd={t.bd} lit={t.fav} delay={300 + i * 90}>{t.node}</Tok>)}</div>
+                            </div>
+                            <div className="m-big shrink-0"><Tex tex={mathF} /></div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="flex flex-col items-center gap-1 min-w-0">
+                                <span className="rounded-full bg-[#ffe600] border-2 border-[#1e1b4b] px-2 text-xs sm:text-sm font-black text-[#1e1b4b] animate-popIn">{g > 1 ? `agrupamos de ${g} en ${g} (÷${g}) · ` : ''}{b} grupo{b > 1 ? 's' : ''} · {a} favorable{a > 1 ? 's' : ''}</span>
+                                <div className="flex flex-wrap justify-center gap-1.5">
+                                    {chunk([...favT, ...rest], g).map((grp, gi) => {
+                                        const on = grp.every(t => t.fav);
+                                        return <span key={gi} className="inline-flex gap-0.5 rounded-xl p-0.5 animate-popIn" style={{ animationDelay: `${gi * 120}ms`, border: `3px dashed ${on ? C_FAV : '#a78bfa'}`, background: on ? 'rgba(255,46,147,0.14)' : 'rgba(167,139,250,0.10)' }}>{grp.map(t => <Tok key={t.id} shape={shape} size={Math.round(size * 0.82)} bg={t.bg} bd={t.bd} lit={t.fav}>{t.node}</Tok>)}</span>;
+                                    })}
+                                </div>
+                            </div>
+                            <div className="m-big shrink-0"><Tex tex={ph === 'final' ? mathN : mathS} /></div>
+                        </>
+                    )}
+                </div>
+            );
+        };
+        // «¡Ojo!»: 6/6 no es igual a 3/6 (los 6 casos totales no se igualan a los 3 favorables)
+        const OjoBars = ({ ex }) => {
+            const { tot, fav } = ex.pc, g = gcd(fav, tot);
+            const bar = (n, col) => <div className="flex gap-1 flex-1 min-w-0">{Array.from({ length: tot }).map((_, i) => <span key={i} className="flex-1 h-4 sm:h-5 rounded-md border-2 border-white" style={{ background: i < n ? col : '#e2e8f0', boxShadow: i < n ? `0 0 8px ${col}` : 'none' }} />)}</div>;
+            return (
+                <div className="shrink-0 rounded-2xl border-[3px] border-[#f59e0b] bg-[#fffbeb] px-2.5 py-1 flex flex-col gap-0.5 animate-fadeUp" aria-label="Ojo: seis sextos no es igual a tres sextos">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3">
+                        <span className="font-black text-[#b45309] uppercase tracking-wider text-xs sm:text-sm">⚠️ ¡Ojo! No es una igualdad</span>
+                        <span className="rounded-xl bg-white border-[3px] border-rose-400 px-2 font-black text-rose-600 m-scene line-through decoration-2"><Tex tex={R`\tfrac{${tot}}{${tot}}=\tfrac{${fav}}{${tot}}`} /></span>
+                    </div>
+                    <div className="flex items-center gap-2"><span className="shrink-0 w-9 m-scene"><Tex tex={R`\tfrac{${tot}}{${tot}}`} /></span>{bar(tot, C_COUNT)}<span className="shrink-0 font-black text-slate-800 text-xs sm:text-base w-[5.2rem]">= 1 entero</span></div>
+                    <div className="flex items-center gap-2"><span className="shrink-0 w-9 m-scene"><Tex tex={R`\tfrac{${fav}}{${tot}}`} /></span>{bar(fav, C_FAV)}<span className="shrink-0 font-black text-slate-800 text-xs sm:text-base w-[5.2rem] flex items-center gap-1">= {g > 1 ? <span className="m-inline"><Tex tex={R`\tfrac{${fav / g}}{${tot / g}}`} /></span> : null}{fav / tot === 0.5 ? ' mitad' : ''}</span></div>
+                    <div className="text-center text-xs sm:text-sm font-black"><span className="text-[#7c3aed]">{tot} = totales ↓</span> · <span className="text-[#ff2e93]">{fav} = favorables ↑</span></div>
+                </div>
+            );
+        };
+        const CountBubble = ({ label, value, color, pos = 'right-1.5 top-1.5' }) => (
+            <div key={value} className={`absolute ${pos} rounded-2xl bg-white border-[3px] px-2.5 py-0.5 text-center shadow-lg animate-popIn`} style={{ borderColor: color }}>
+                <div className="text-[10px] sm:text-xs font-black uppercase tracking-wider leading-tight" style={{ color }}>{label}</div>
+                <div className="font-black text-2xl sm:text-4xl leading-none text-slate-900">{value}</div>
+            </div>
+        );
+
+        // ---------- Cara del dado iluminable ----------
+        const TILE_ST = {
+            idle: { bg: 'linear-gradient(145deg,#a99bff,#6d5cff)', bd: '#c4b5fd', op: 0.75 },
+            count: { bg: `linear-gradient(145deg,#a78bfa,${C_COUNT})`, bd: '#ffe600', op: 1 },
+            fav: { bg: `linear-gradient(145deg,#ff7ab8,${C_FAV})`, bd: '#ffe600', op: 1 },
+            prime: { bg: `linear-gradient(145deg,#67e8f9,${C_PRIME})`, bd: '#0e7490', op: 1 },
+            neu: { bg: 'linear-gradient(145deg,#cbd5e1,#94a3b8)', bd: '#64748b', op: 0.9 },
+            dim: { bg: 'linear-gradient(145deg,#e2e8f0,#cbd5e1)', bd: '#cbd5e1', op: 0.45 }
+        };
+        const FaceTile = ({ n, st, badge, check, ring, onClick }) => {
+            const t = TILE_ST[st], lit = st === 'fav';
+            return (
+                <button onClick={onClick} aria-label={`Cara ${n}: lanzar y mostrar`} title={`Lanzar y mostrar la cara ${n}`}
+                    className={`tile-btn relative shrink-0 rounded-2xl p-1 flex items-center justify-center ${lit ? 'glow-pulse' : ''}`}
+                    style={{ width: 'clamp(46px, min(8.6vh, 13vw), 96px)', height: 'clamp(46px, min(8.6vh, 13vw), 96px)', minWidth: 44, minHeight: 44, background: t.bg, border: `4px solid ${ring ? '#ffe600' : t.bd}`, opacity: t.op, transform: lit ? 'translateY(-5px) scale(1.07)' : 'none',
+                        boxShadow: lit ? `0 0 0 3px #ffe600, 0 0 22px ${C_FAV}, 0 8px 0 #9d174d` : st === 'count' ? `0 0 14px ${C_COUNT}, 0 6px 0 #4c1d95` : st === 'dim' ? 'none' : '0 6px 0 rgba(30,27,75,0.45)', transition: 'transform .35s cubic-bezier(.2,.9,.3,1.3), opacity .35s, box-shadow .35s, background .35s' }}>
+                    <PipsSvg n={n} pip={st === 'dim' ? '#94a3b8' : '#fff'} r={11} />
+                    {badge ? <span key={badge} className="absolute -top-2.5 -left-2 min-w-[1.6rem] h-[1.6rem] px-1 rounded-full bg-[#ffe600] text-[#1e1b4b] text-sm leading-[1.4rem] font-black border-2 border-[#1e1b4b] animate-popIn">{badge}</span> : null}
+                    {check ? <span className="absolute -top-2.5 -right-2 w-6 h-6 rounded-full bg-[#c6ff00] text-[#0a0322] text-xs leading-5 font-black border-2 border-[#0a0322] animate-popIn">✔</span> : null}
+                </button>
+            );
+        };
+
+        const SceneDie = ({ ex, step, say }) => {
+            const p = ex.p, ph = ex.steps[step].ph;
+            const [r, setR] = useState({ v: 1, nonce: 0, shown: null });
+            const [stats, setStats] = useState({ n: 0, x: 0 });
+            const [busy, setBusy] = useState(false);
+            const after = useAfter();
+            const isFav = (n) => p.fav.includes(n);
+            const kTot = usePhaseCount(ex, step, 'total', 6), kFav = usePhaseCount(ex, step, 'fav', p.fav.length, 560);
+            const roll = (v) => {
+                if (busy) return; sfx('swoosh'); setBusy(true); setR(o => ({ v, nonce: o.nonce + 1, shown: null }));
+                after(() => {
+                    setBusy(false); setR(o => ({ ...o, shown: v })); setStats(s => ({ n: s.n + 1, x: s.x + (isFav(v) ? 1 : 0) }));
+                    sfx(isFav(v) ? 'success' : 'pop');
+                    say(isFav(v) ? R`Salió el **${v}** ✔ ¡Sí es favorable! Es ${p.adj}.` : R`Salió el **${v}** ✘ No es favorable: no es ${p.adj}.`);
+                }, 1300);
+            };
+            const tileSt = (n) => {
+                if (reached(ex, step, 'classify')) return isFav(n) ? 'fav' : p.neu.includes(n) ? 'neu' : p.prime.includes(n) ? 'prime' : 'dim';
+                if (reached(ex, step, 'total')) return n <= kTot ? 'count' : 'idle';
+                return 'idle';
+            };
+            const sim = { id: 'die' + ex.id, tot: 6, fav: p.fav.length, label: `Se lanza un dado N veces y se cuenta cuántas veces sale un número ${p.adj}.`, trial: () => isFav(rnd(6) + 1) };
+            const tokens = [1, 2, 3, 4, 5, 6].map(n => ({ id: n, fav: isFav(n), bg: isFav(n) ? `linear-gradient(145deg,#ff7ab8,${C_FAV})` : 'linear-gradient(145deg,#c4b5fd,#8b7bff)', bd: isFav(n) ? '#ffe600' : '#a78bfa', node: <span className="block w-[78%] h-[78%]"><PipsSvg n={n} r={12} /></span> }));
+            const legend = [[C_FAV, `${p.adj} ✔ (favorable)`], ...(p.prime.length ? [[C_PRIME, 'primo']] : []), ...(p.neu.length ? [[C_NEU, p.neuLab]] : []), ['#cbd5e1', 'no cumple']];
+            const render = ({ aux, fin }) => (
+                <HtmlBox className="flex-col gap-1.5">
+                    <div className="relative rounded-2xl border-2 border-violet-200 bg-gradient-to-b from-[#f3e8ff] to-[#dff6ff] overflow-hidden" style={{ flex: '1 1 9rem', minHeight: ['formula', 'ojo', 'simplify', 'final'].includes(ph) ? '3.5rem' : '8rem' }}>
+                        <Die3D v={r.v} nonce={r.nonce} tone={ex.id === 1 ? 'cyan' : ex.id === 2 ? 'mag' : ex.id === 3 ? 'lime' : 'org'} glow={!!r.shown && isFav(r.shown)} />
+                        <div className="absolute top-1.5 left-1.5 flex flex-col items-start gap-1 pointer-events-none">
+                            <span className="rounded-lg bg-white/90 border-2 border-violet-200 px-2 py-0.5 text-xs sm:text-sm font-black text-violet-700">Lanzamientos: {stats.n} · favorables: {stats.x}</span>
+                            {r.shown && <span key={r.nonce} className={`animate-popIn rounded-lg px-2 py-0.5 text-sm sm:text-base font-black border-2 ${isFav(r.shown) ? 'bg-[#fff0f7] border-[#ff2e93] text-[#9d174d]' : 'bg-white border-slate-300 text-slate-600'}`}>Salió {r.shown} {isFav(r.shown) ? '→ ¡favorable! ✔' : '→ no favorable ✘'}</span>}
+                        </div>
+                        {ph === 'total' && <CountBubble label="Casos totales" value={kTot} color={C_COUNT} />}
+                        {ph === 'fav' && <CountBubble label="Casos favorables" value={kFav} color={C_FAV} />}
+                        {fin && <div className="absolute bottom-1.5 right-1.5 animate-popIn rounded-xl bg-white border-[3px] px-2.5 py-1 m-big" style={{ borderColor: C_FAV }}><Tex tex={R`P(A)=${fracTex(ex.pc.fav, ex.pc.tot).split('=').pop()}`} /></div>}
+                    </div>
+                    <div className="shrink-0 flex justify-center gap-1.5 sm:gap-2.5 flex-wrap pt-2" aria-label="Las 6 caras del dado">
+                        {[1, 2, 3, 4, 5, 6].map(n => {
+                            const st = tileSt(n), fi = p.fav.indexOf(n);
+                            const badge = aux ? (ph === 'total' && n <= kTot ? n : ph === 'fav' && fi >= 0 && fi < kFav ? fi + 1 : 0) : 0;
+                            return <FaceTile key={n} n={n} st={st} badge={badge} check={aux && st === 'fav' && reached(ex, step, 'fav')} ring={r.shown === n} onClick={() => roll(n)} />;
+                        })}
+                    </div>
+                    {aux && ph === 'classify' && <div className="shrink-0 flex flex-wrap justify-center gap-x-3 gap-y-0.5 animate-fadeUp">{legend.map(([c, t]) => <span key={t} className="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-slate-700"><span className="w-3.5 h-3.5 rounded-md border-2 border-white shadow" style={{ background: c }} />{t}</span>)}</div>}
+                    {aux && reached(ex, step, 'total') && !['classify', 'formula', 'ojo', 'simplify', 'final'].includes(ph) && (
+                        <div className="shrink-0 flex flex-wrap justify-center gap-x-4 gap-y-0.5 m-scene text-center">
+                            <span className="font-black text-violet-700 animate-fadeUp"><Tex tex={R`\Omega=\{1,2,3,4,5,6\}`} /></span>
+                            {reached(ex, step, 'fav') && <span className="font-black animate-fadeUp" style={{ color: '#be185d' }}><Tex tex={R`A=\{${p.fav.join(',')}\}`} /></span>}
+                        </div>
+                    )}
+                    {ph === 'ojo' ? <OjoBars ex={ex} /> : <FracStrip ex={ex} step={step} tokens={tokens} size={32} />}
+                </HtmlBox>
+            );
+            return <SceneFrame ex={ex} step={step} say={say} title={`Dado de 6 caras · ${p.set}`} render={render} chips={buildChips(ex, step)} sim={sim}
+                extraBtns={<BigBtn kind="hot" small disabled={busy} onClick={() => roll(rnd(6) + 1)}>🎲 Lanzar dado</BigBtn>} />;
+        };
+
+
+        // =========================================================================
+        // 7d. ESCENA DE LA URNA TRANSPARENTE (problemas 4 y 5)
+        // =========================================================================
+        // Orden fijo y repartido de los colores (mezcla con semilla: siempre se ve igual)
+        const urnLayout = (colors, seed) => {
+            const list = []; colors.forEach((c, ci) => { for (let i = 0; i < c.n; i++) list.push(ci); });
+            let s = seed; const rd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+            for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+            const N = list.length, r = N > 12 ? 19 : 24, cap = Math.floor(212 / (2 * r));
+            const slots = []; let row = 0;
+            while (slots.length < N) {
+                const cnt = Math.min(row % 2 === 0 ? cap : cap - 1, N - slots.length);
+                for (let i = 0; i < cnt; i++) slots.push({ x: 144 - cnt * r + r + i * 2 * r + (rd() - 0.5) * 3, y: 276 - r - row * r * 1.78 + (rd() - 0.5) * 2 });
+                row++;
+            }
+            return { balls: list.map((ci, i) => ({ ...slots[i], ci, i })), r };
+        };
+        const SceneUrn = ({ ex, step, say }) => {
+            const p = ex.p, { tot, fav } = ex.pc, ph = ex.steps[step].ph;
+            const lay = useMemo(() => urnLayout(p.colors, p.seed), [ex.id]);
+            const { balls, r } = lay;
+            const isFav = (b) => p.colors[b.ci].fav;
+            const favBalls = balls.filter(isFav);
+            const kTot = usePhaseCount(ex, step, 'total', tot, tot > 12 ? 230 : 320), kFav = usePhaseCount(ex, step, 'fav', fav, tot > 12 ? 300 : 400);
+            const [out, setOut] = useState(null); const [stats, setStats] = useState({ n: 0, x: 0 }); const [last, setLast] = useState(null);
+            const after = useAfter();
+            const draw = (i) => {
+                if (out !== null) return; sfx('swoosh'); const b = balls[i]; setOut({ i, nonce: Date.now() });
+                after(() => {
+                    const ok = isFav(b); sfx(ok ? 'success' : 'pop'); setStats(s => ({ n: s.n + 1, x: s.x + (ok ? 1 : 0) })); setLast({ ci: b.ci, ok });
+                    say(ok ? R`Salió una bola **${p.colors[b.ci].k}** ✔ ¡Es favorable!` : R`Salió una bola **${p.colors[b.ci].k}** ✘ No es la que queremos.`);
+                }, 950);
+                after(() => setOut(null), 2300);
+            };
+            const sim = { id: 'urn' + ex.id, tot, fav, label: `Se saca una bola de la urna N veces (y se devuelve) y se cuenta cuántas veces sale ${p.colors.find(c => c.fav).k}.`, trial: () => rnd(tot) < fav };
+            const tokens = balls.map(b => ({ id: b.i, fav: isFav(b), bg: `radial-gradient(circle at 35% 30%, #fff 0%, ${p.colors[b.ci].hex} 55%)`, bd: p.colors[b.ci].hex, node: null }));
+            const HOLD = { x: 360, y: 138 };
+            const render = ({ aux, fin }) => (
+                <HtmlBox className="flex-col gap-1.5">
+                    <div className="relative rounded-2xl border-2 border-violet-200 bg-gradient-to-b from-[#f3e8ff] to-[#dff6ff] overflow-hidden" style={{ flex: '1 1 14rem', minHeight: '9rem' }}>
+                        <svg viewBox="0 0 440 300" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" role="img" aria-label={`Urna transparente con ${tot} bolas`}>
+                            <defs>
+                                {p.colors.map(c => <radialGradient key={c.hex} id={'ub' + c.hex.slice(1)} cx="35%" cy="30%" r="75%"><stop offset="0%" stopColor="#ffffff" /><stop offset="35%" stopColor={c.hex} /><stop offset="100%" stopColor={c.hex} stopOpacity="1" /></radialGradient>)}
+                                <linearGradient id="uLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fff176" /><stop offset="100%" stopColor="#f5a300" /></linearGradient>
+                                <linearGradient id="uGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#bae6fd" stopOpacity="0.65" /><stop offset="45%" stopColor="#e0f7ff" stopOpacity="0.25" /><stop offset="100%" stopColor="#93c5fd" stopOpacity="0.55" /></linearGradient>
+                                <filter id="uGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                            </defs>
+                            <ellipse cx="144" cy="291" rx="124" ry="8" fill="#4c1d95" opacity="0.2" />
+                            <rect x="26" y="54" width="236" height="232" rx="18" fill="url(#uGlass)" stroke="#38bdf8" strokeWidth="4" />
+                            {balls.map((b) => {
+                                const c = p.colors[b.ci], f = isFav(b), cls = reached(ex, step, 'classify');
+                                const k = ex.steps[step].ph === 'total' ? (b.i < kTot ? b.i + 1 : 0) : ph === 'fav' && f ? (favBalls.indexOf(b) < kFav ? favBalls.indexOf(b) + 1 : 0) : 0;
+                                const isOut = out && out.i === b.i;
+                                const dim = cls && !f;
+                                const tr = isOut ? `translate(${HOLD.x - b.x}px, ${HOLD.y - b.y}px) scale(1.9)` : 'translate(0px,0px) scale(1)';
+                                return (
+                                    <g key={b.i} onClick={() => draw(b.i)} style={{ cursor: 'pointer', transform: tr, transformOrigin: `${b.x}px ${b.y}px`, transition: 'transform 0.95s cubic-bezier(.3,.9,.3,1.1), opacity .4s', opacity: dim && !isOut ? 0.28 : 1 }}>
+                                        {cls && f && !isOut && <circle cx={b.x} cy={b.y} r={r + 5} fill="none" stroke="#ffe600" strokeWidth="4" filter="url(#uGlow)" className="glow-pulse" />}
+                                        <circle cx={b.x} cy={b.y} r={r} fill={`url(#ub${c.hex.slice(1)})`} stroke="#1e1b4b" strokeWidth="2.5" />
+                                        <ellipse cx={b.x - r * 0.35} cy={b.y - r * 0.4} rx={r * 0.28} ry={r * 0.18} fill="#fff" opacity="0.85" />
+                                        {aux && k > 0 && <g key={ph + k} className="animate-popIn" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}><circle cx={b.x} cy={b.y + 1} r={r * 0.62} fill="#fff" stroke="#1e1b4b" strokeWidth="2" /><text x={b.x} y={b.y + 2} textAnchor="middle" dominantBaseline="middle" fontSize={r * 0.82} fill="#1e1b4b" stroke="none">{k}</text></g>}
+                                    </g>
+                                );
+                            })}
+                            <path d="M 40 70 Q 36 170 42 270" stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none" opacity="0.6" />
+                            <path d="M 244 74 Q 249 140 246 200" stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.5" />
+                            <rect x="12" y="20" width="264" height="36" rx="12" fill="url(#uLid)" stroke="#a16207" strokeWidth="4" />
+                            <rect x="82" y="32" width="124" height="11" rx="5.5" fill="#3b2a00" />
+                            <text x="144" y="50" textAnchor="middle" dominantBaseline="middle" fontSize="0" fill="none" stroke="none">urna</text>
+                            {/* bola extraída */}
+                            <circle cx={HOLD.x} cy={HOLD.y} r="46" fill="#ffffff" fillOpacity="0.7" stroke="#a78bfa" strokeWidth="3" strokeDasharray="7 6" />
+                            {!out && ph !== 'total' && ph !== 'fav' && <text x={HOLD.x} y={HOLD.y + 1} textAnchor="middle" dominantBaseline="middle" fontSize="15" fill="#7c3aed" stroke="none">{last ? '' : 'toca una bola'}</text>}
+                            {(ph === 'total' || ph === 'fav') ? <g key={ph + (ph === 'total' ? kTot : kFav)} className="animate-popIn" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}><circle cx={HOLD.x} cy={HOLD.y} r="44" fill="#fff" stroke={ph === 'total' ? C_COUNT : C_FAV} strokeWidth="6" /><text x={HOLD.x} y={HOLD.y + 4} textAnchor="middle" dominantBaseline="middle" fontSize="54" fill="#0f172a" stroke="none">{ph === 'total' ? kTot : kFav}</text><text x={HOLD.x} y={HOLD.y - 56} textAnchor="middle" fontSize="15" fill={ph === 'total' ? C_COUNT : C_FAV} stroke="none">{ph === 'total' ? 'casos totales' : 'casos favorables'}</text></g> : <text x={HOLD.x} y={HOLD.y - 56} textAnchor="middle" fontSize="15" fill="#7c3aed" stroke="none">bola extraída</text>}
+                            {last && !out && ph !== 'total' && ph !== 'fav' && <g className="animate-popIn" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}><circle cx={HOLD.x} cy={HOLD.y} r="30" fill={`url(#ub${p.colors[last.ci].hex.slice(1)})`} stroke="#1e1b4b" strokeWidth="3" /><text x={HOLD.x} y={HOLD.y + 56} textAnchor="middle" fontSize="16" fill={last.ok ? '#047857' : '#64748b'} stroke="#fff" strokeWidth="4">{p.colors[last.ci].k} {last.ok ? '✔' : '✘'}</text></g>}
+                            {/* leyenda por colores */}
+                            {reached(ex, step, 'classify') && p.colors.map((c, i) => {
+                                const y = 206 + i * 46, f = c.fav;
+                                return (
+                                    <g key={c.k} className="geo-in">
+                                        <rect x="284" y={y - 20} width="150" height="40" rx="12" fill="#fff" stroke={f ? '#ff2e93' : '#cbd5e1'} strokeWidth={f ? 4 : 2.5} />
+                                        <circle cx="304" cy={y} r="12" fill={`url(#ub${c.hex.slice(1)})`} stroke="#1e1b4b" strokeWidth="2" />
+                                        <text x="322" y={y - 6} dominantBaseline="middle" fontSize="15" fill="#1e1b4b" stroke="none">{c.pl}: {c.n}</text>
+                                        <text x="322" y={y + 11} dominantBaseline="middle" fontSize="15" fill={f ? '#be185d' : '#64748b'} stroke="none">{c.n}/{tot} de las bolas</text>
+                                    </g>
+                                );
+                            })}
+                        </svg>
+                        <div className="absolute bottom-1.5 left-1.5 pointer-events-none"><span className="rounded-lg bg-white/90 border-2 border-violet-200 px-2 py-0.5 text-xs sm:text-sm font-black text-violet-700">Extracciones: {stats.n} · favorables: {stats.x}</span></div>
+                        {fin && <div className="absolute bottom-1.5 right-1.5 animate-popIn rounded-xl bg-white border-[3px] px-2.5 py-1 m-big" style={{ borderColor: C_FAV }}><Tex tex={R`P(A)=${fracTex(fav, tot).split('=').pop()}`} /></div>}
+                    </div>
+                    {aux && ph === 'total' && <div className="shrink-0 text-center m-scene font-black text-violet-700 animate-fadeUp"><Tex tex={p.colors.map(c => c.n).join('+') + `=${tot}`} /></div>}
+                    <FracStrip ex={ex} step={step} tokens={tokens} shape="ball" size={tot > 12 ? 20 : 28} />
+                </HtmlBox>
+            );
+            return <SceneFrame ex={ex} step={step} say={say} title={`Urna transparente · ${p.colors.map(c => `${c.n} ${c.pl}`).join(' y ')}`} render={render} chips={buildChips(ex, step)} sim={sim}
+                extraBtns={<BigBtn kind="hot" small disabled={out !== null} onClick={() => draw(rnd(tot))}>🖐️ Sacar bola</BigBtn>} />;
+        };
+
+
+        // =========================================================================
+        // 7e. ESCENA DE DOS MONEDAS CON DIAGRAMA DE ÁRBOL (problema 7)
+        // =========================================================================
+        const SceneCoins = ({ ex, step, say }) => {
+            const ph = ex.steps[step].ph;
+            const [t, setT] = useState({ a: 'C', b: 'C', nonce: 0, shown: false });
+            const [stats, setStats] = useState({ n: 0, x: 0 });
+            const [busy, setBusy] = useState(false);
+            const after = useAfter();
+            const kTot = usePhaseCount(ex, step, 'total', 4, 520), kFav = usePhaseCount(ex, step, 'fav', 1, 500);
+            const toss = () => {
+                if (busy) return; sfx('swoosh'); setBusy(true);
+                const a = rnd(2) ? 'C' : 'S', b = rnd(2) ? 'C' : 'S';
+                setT(o => ({ a, b, nonce: o.nonce + 1, shown: false }));
+                after(() => { setBusy(false); setT(o => ({ ...o, shown: true })); const ok = a === 'C' && b === 'C'; setStats(s => ({ n: s.n + 1, x: s.x + (ok ? 1 : 0) })); sfx(ok ? 'success' : 'pop');
+                    say(ok ? R`Salió **${a}${b}**: ¡cara y cara! ✔ Es el caso favorable.` : R`Salió **${a}${b}** ✘ No son dos caras.`); }, 1200);
+            };
+            const sim = { id: 'coins', tot: 4, fav: 1, label: 'Se lanzan dos monedas N veces y se cuenta cuántas veces salen dos caras.', trial: () => rnd(2) === 0 && rnd(2) === 0 };
+            const leaves = [['C', 'C', 44], ['C', 'S', 124], ['S', 'C', 204], ['S', 'S', 284]];
+            const tokens = leaves.map(([a, b]) => ({ id: a + b, fav: a === 'C' && b === 'C', bg: a === 'C' && b === 'C' ? `linear-gradient(145deg,#ff7ab8,${C_FAV})` : 'linear-gradient(145deg,#c4b5fd,#8b7bff)', bd: a === 'C' && b === 'C' ? '#ffe600' : '#a78bfa', node: <span>{a}{b}</span> }));
+            const render = ({ aux, fin }) => {
+                const full = reached(ex, step, 'total'), hi = reached(ex, step, 'fav'), mult = reached(ex, step, 'formula');
+                const cur = t.shown ? t.a + t.b : null;
+                const hot = '#e11d8a', cold = '#cbd5e1';
+                const edge = (x1, y1, x2, y2, on, key) => (
+                    <g key={key} className="geo-t">
+                        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={hi ? (on ? hot : cold) : '#7c3aed'} strokeWidth={hi && on ? 8 : 5} strokeLinecap="round" />
+                        {aux && (mult || (full && !hi)) && <g><rect x={(x1 + x2) / 2 - 20} y={(y1 + y2) / 2 - 13} width="40" height="26" rx="9" fill="#fff" stroke={hi && on ? hot : '#a78bfa'} strokeWidth="2.5" /><text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 1} textAnchor="middle" dominantBaseline="middle" fontSize="17" fill="#4c1d95" stroke="none">1/2</text></g>}
+                    </g>
+                );
+                return (
+                    <HtmlBox className="flex-col gap-1.5">
+                        <div className="relative flex flex-row gap-1.5" style={{ flex: '1 1 15rem', minHeight: '8.5rem' }}>
+                            <div className="flex-1 min-w-0 relative">
+                                <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" role="img" aria-label="Diagrama de árbol de dos lanzamientos de moneda">
+                                    <rect x="2" y="2" width="396" height="316" rx="20" fill="#fbf7ff" stroke="#ede9fe" strokeWidth="3" />
+                                    <text x="26" y="22" fontSize="15" fill="#7c3aed" stroke="none" textAnchor="middle">inicio</text>
+                                    <text x="140" y="22" fontSize="15" fill="#7c3aed" stroke="none" textAnchor="middle">1.ª moneda</text>
+                                    {full && <text x="262" y="22" fontSize="15" fill="#7c3aed" stroke="none" textAnchor="middle" className="animate-fadeUp">2.ª moneda</text>}
+                                    {edge(26, 164, 140, 84, true, 'e1')}{edge(26, 164, 140, 244, false, 'e2')}
+                                    {full && edge(140, 84, 262, 44, true, 'e3')}{full && edge(140, 84, 262, 124, false, 'e4')}
+                                    {full && edge(140, 244, 262, 204, false, 'e5')}{full && edge(140, 244, 262, 284, false, 'e6')}
+                                    <circle cx="26" cy="164" r="10" fill="#7c3aed" stroke="#fff" strokeWidth="3" />
+                                    {[['C', 84, true], ['S', 244, false]].map(([L, y, on]) => <g key={L}><circle cx="140" cy={y} r="22" fill={L === 'C' ? '#ffc400' : '#b8c7ff'} stroke={hi && on ? hot : '#7c3aed'} strokeWidth="4" /><text x="140" y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize="23" fill="#3b1d00" stroke="none">{L}</text></g>)}
+                                    {full && leaves.map(([a, b, y], i) => {
+                                        const on = a === 'C' && b === 'C', isCur = cur === a + b, num = ph === 'total' ? (i < kTot ? i + 1 : 0) : (ph === 'fav' && on && kFav ? 1 : 0);
+                                        return (
+                                            <g key={a + b} className="geo-in">
+                                                {isCur && <rect x="266" y={y - 24} width="76" height="48" rx="16" fill="none" stroke="#ffe600" strokeWidth="6" />}
+                                                {hi && on && <rect x="268" y={y - 22} width="72" height="44" rx="15" fill="none" stroke="#ffe600" strokeWidth="5" className="glow-pulse" />}
+                                                <rect x="272" y={y - 18} width="64" height="36" rx="12" fill={hi ? (on ? '#ff2e93' : '#f1f5f9') : '#e0f2fe'} stroke={hi ? (on ? '#9d174d' : cold) : '#38bdf8'} strokeWidth={hi && on ? 5 : 3} />
+                                                <text x="304" y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize="24" fill={hi && !on ? '#94a3b8' : hi ? '#fff' : '#1e1b4b'} stroke="none">{a}{b}</text>
+                                                {aux && num > 0 && <g key={ph + num} className="animate-popIn" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}><circle cx="346" cy={y - 16} r="13" fill="#ffe600" stroke="#1e1b4b" strokeWidth="2.5" /><text x="346" y={y - 15} textAnchor="middle" dominantBaseline="middle" fontSize="16" fill="#1e1b4b" stroke="none">{num}</text></g>}
+                                                {aux && mult && <text x="378" y={y + 18} textAnchor="end" fontSize="17" fill={on ? '#be185d' : '#7c3aed'} stroke="#fff" strokeWidth="4" className="animate-fadeUp">1/4</text>}
+                                            </g>
+                                        );
+                                    })}
+                                    {aux && full && ph === 'total' && <text x="200" y="312" textAnchor="middle" fontSize="16" fill="#0369a1" stroke="#fff" strokeWidth="5">2 × 2 = 4 resultados</text>}
+                                    {aux && mult && ph === 'formula' && <text x="200" y="312" textAnchor="middle" fontSize="16" fill="#9d174d" stroke="#fff" strokeWidth="5">1/2 · 1/2 = 1/4</text>}
+                                </svg>
+                                {ph === 'total' && <CountBubble pos="left-1.5 bottom-1.5" label="Casos totales" value={kTot} color={C_COUNT} />}
+                                {ph === 'fav' && <CountBubble pos="left-1.5 bottom-1.5" label="Casos favorables" value={kFav} color={C_FAV} />}
+                                {fin && <div className="absolute bottom-1.5 right-1.5 animate-popIn rounded-xl bg-white border-[3px] px-2.5 py-1 m-big" style={{ borderColor: C_FAV }}><Tex tex={R`P(CC)=\dfrac{1}{4}`} /></div>}
+                            </div>
+                            <div className="w-[27%] min-w-[5.6rem] flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-violet-200 bg-gradient-to-b from-[#f3e8ff] to-[#dff6ff] p-1">
+                                {[t.a, t.b].map((L, i) => (
+                                    <div key={i + '-' + t.nonce} className="flex flex-col items-center">
+                                        <div className={`coin ${L === 'C' ? 'coin-cara' : 'coin-sello'} ${busy ? 'animate-coinSpin' : ''}`} style={{ animationDelay: `${i * 120}ms` }}>
+                                            <span className="text-2xl">{L}</span><span className="text-[10px] uppercase tracking-wider">{L === 'C' ? 'cara' : 'sello'}</span>
+                                        </div>
+                                        <span className="text-xs font-black text-violet-700">{i + 1}.ª moneda</span>
+                                    </div>
+                                ))}
+                                <div className="text-center text-xs sm:text-sm font-black text-violet-700 leading-tight">{t.shown ? <span className="animate-popIn inline-block rounded-lg bg-white border-2 border-violet-300 px-1.5 py-0.5">{t.a}{t.b} {t.a === 'C' && t.b === 'C' ? '✔' : '✘'}</span> : '¡Lanza!'}<div className="text-slate-500">{stats.n} lanz. · {stats.x} CC</div></div>
+                            </div>
+                        </div>
+                        <FracStrip ex={ex} step={step} tokens={tokens} shape="pill" size={30} />
+                    </HtmlBox>
+                );
+            };
+            return <SceneFrame ex={ex} step={step} say={say} title="Dos monedas · diagrama de árbol" render={render} chips={buildChips(ex, step)} sim={sim}
+                extraBtns={<BigBtn kind="hot" small disabled={busy} onClick={toss}>🪙 Lanzar 2 monedas</BigBtn>} />;
+        };
+
+        const KIND = { die: SceneDie, urn: SceneUrn, coins: SceneCoins };
+        const SCENES = {}; EXERCISES.forEach(e => { SCENES[e.id] = KIND[e.kind]; });
+
+
+        // =========================================================================
+        // 9. LABORATORIO: escena + resolución paso a paso + robot + pizarra
+        // =========================================================================
+        const BrandTitle = ({ small = false }) => (
+            <div className={`font-black leading-tight ${small ? 'text-base sm:text-xl lg:text-2xl' : ''}`}>
+                <span className="text-[#ffe600] drop-shadow-[0_0_10px_rgba(255,230,0,0.5)]">TuProfe20 Lab</span>
+                <span className="text-white/70"> · </span>
+                <span className="neon-text">Posibilidades II</span>
+            </div>
+        );
+        const MuteBtn = ({ muted, onClick, className = '' }) => (
+            <button onClick={onClick} aria-label={muted ? 'Activar sonido' : 'Silenciar'} title={muted ? 'Activar sonido' : 'Silenciar'} className={`shrink-0 w-12 h-12 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/20 active:scale-95 transition-all ${className}`}>
+                {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+            </button>
+        );
+
+        const StepItem = ({ s, i, current, total }) => {
+            const old = !current;
+            return (
+                <div data-step={i} className={`rounded-2xl px-2.5 sm:px-3 py-2 border-2 transition-all ${s.final && current ? 'bg-gradient-to-br from-[#ecfdf5] to-[#d1fae5] border-[#10b981] animate-finalGlowNeon' : current ? 'bg-white border-[#ff2e93] shadow-[0_0_16px_rgba(255,46,147,0.35)] animate-fadeUp' : 'bg-white/70 border-white'}`}>
+                    <div className={`flex items-center gap-2 text-xs sm:text-sm font-black uppercase tracking-wider ${current ? (s.final ? 'text-emerald-700' : 'text-[#c026d3]') : 'text-slate-400'}`}>
+                        <span className={`inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded-lg ${current ? (s.final ? 'bg-emerald-600 text-white' : 'bg-[#ff2e93] text-white') : 'bg-slate-200 text-slate-500'}`}>{s.final ? '★' : i + 1}</span>
+                        {s.t}
+                    </div>
+                    <div className={`mt-1 flex flex-col gap-1 ${s.final ? (current ? 'm-final' : 'm-step-old') : current ? 'm-step' : 'm-step-old'}`}>
+                        {s.tex.map((t, j) => <Tex key={j} block tex={s.final && j === s.tex.length - 1 ? R`\boxed{${t}}` : t} />)}
+                    </div>
+                    {s.trap && (
+                        <div className="mt-2 rounded-xl border-[3px] border-[#fb7185] bg-[#fff1f2] px-2.5 py-2 text-slate-800 text-xs sm:text-sm font-bold leading-snug animate-fadeUp m-dark">
+                            <div className="font-black text-[#be123c] uppercase tracking-wider text-[11px] sm:text-xs mb-0.5">⚠️ ¡Ojo!</div>
+                            <Tx hl="text-[#be123c]" text={s.trap} />
+                        </div>
+                    )}
+                    {s.note && (
+                        <div className="mt-2 rounded-xl border-[3px] border-[#f59e0b] bg-[#fffbeb] px-2.5 py-2 text-slate-800 text-xs sm:text-sm font-bold leading-snug animate-fadeUp m-dark">
+                            <div className="font-black text-[#b45309] uppercase tracking-wider text-[11px] sm:text-xs mb-0.5">📘 Nota docente</div>
+                            <Tx hl="text-[#b45309]" text={s.note} />
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const Lab = ({ idx, setIdx, done, markDone, muted, toggleMute, goHome }) => {
+            const ex = EXERCISES[idx], steps = ex.steps, last = steps.length - 1;
+            const [stepRaw, setStep] = useState(0);
+            const step = Math.min(stepRaw, last);
+            const [msg, setMsg] = useState(null);
+            const [sceneKey, setSceneKey] = useState(0);
+            const [confetti, fire] = useConfetti();
+            const wb = useWhiteboard();
+            const boardRef = useRef(null);
+            const Scene = SCENES[ex.id];
+            const go = (n) => {
+                n = Math.max(0, Math.min(last, n));
+                setMsg(null); setStep(n);
+                if (n === last && step !== last) { sfx('success'); fire(); markDone(ex.id); }
+                else sfx(n < step ? 'pop-reverse' : 'pop');
+            };
+            const next = () => { AudioController.init(); AudioController.startBGM(); if (step < last) go(step + 1); else if (idx < EXERCISES.length - 1) { sfx('swoosh'); setIdx(idx + 1); } else { sfx('swoosh'); goHome(); } };
+            const prev = () => step > 0 && go(step - 1);
+            const reset = () => { sfx('swoosh'); setStep(0); setMsg(null); setSceneKey(k => k + 1); };
+            useEffect(() => {
+                const k = (e) => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); };
+                window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+            });
+            useEffect(() => {
+                const c = boardRef.current; if (!c) return;
+                const el = c.querySelector(`[data-step="${step}"]`);
+                if (el && c.scrollHeight > c.clientHeight + 2) c.scrollTo({ top: Math.max(0, el.offsetTop - 8), behavior: 'smooth' });
+            }, [step, idx]);
+            const say = useCallback((t) => setMsg(t), []);
+            const text = msg || steps[step].say;
+            return (
+                <div className="lab-shell relative z-10 flex flex-col gap-2 safe-x safe-t safe-b">
+                    {confetti}
+                    <header className="flex items-center gap-2 sm:gap-3">
+                        <button onClick={() => { sfx('swoosh'); goHome(); }} aria-label="Portada" title="Portada" className="shrink-0 h-12 px-3 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center gap-1.5 font-black hover:bg-white/20 active:scale-95"><Home size={22} /><span className="hidden sm:inline">Portada</span></button>
+                        <div className="flex-1 min-w-0"><BrandTitle small /><div className="hide-short text-[11px] sm:text-xs font-bold text-white/60 truncate">Primaria · 7 problemas de probabilidad resueltos paso a paso</div></div>
+                        <MuteBtn muted={muted} onClick={toggleMute} />
+                    </header>
+                    <nav className="ex-nav" aria-label="Problemas del 1 al 7">
+                        {EXERCISES.map((e, i) => (
+                            <button key={e.id} onClick={() => { sfx('swoosh'); setIdx(i); }} aria-current={i === idx ? 'true' : undefined} title={`Problema ${e.id}: ${e.short}`}
+                                className={`relative !min-w-0 min-h-[44px] h-11 sm:h-12 rounded-2xl font-black text-base sm:text-lg border-2 transition-all active:scale-95 ${i === idx ? 'text-[#0a0322] border-white scale-[1.04]' : 'bg-white/10 text-white border-white/25 hover:bg-white/20'}`}
+                                style={i === idx ? { background: e.color, boxShadow: `0 0 18px ${e.color}` } : {}}>
+                                {e.id}
+                                {done.includes(e.id) && <span className="absolute -top-1.5 -right-1 w-5 h-5 rounded-full bg-[#c6ff00] text-[#0a0322] text-[11px] leading-5 border-2 border-[#0a0322]">✓</span>}
+                            </button>
+                        ))}
+                    </nav>
+                    <main className="lab-main">
+                        <div className="stage relative flex flex-col rounded-[1.6rem] overflow-hidden bg-white border-[5px] border-white shadow-[0_0_0_3px_rgba(255,61,242,0.8),0_0_30px_rgba(255,61,242,0.45),0_25px_55px_rgba(0,0,0,0.5)]">
+                            <div className="shrink-0 bg-[#0a0322] px-2.5 sm:px-4 py-2 border-b-4" style={{ borderColor: ex.color }}>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-black text-xs sm:text-sm text-[#0a0322]" style={{ background: ex.color }}>{ex.emoji} Problema {ex.id} · {ex.tag}</span>
+                                    {wb.toolbar}
+                                </div>
+                                <p className="mt-1.5 text-white font-extrabold text-base sm:text-lg lg:text-xl leading-snug m-head"><Tx text={ex.stmt} hl="text-[#ffe600]" /></p>
+                            </div>
+                            <div className="split relative flex-1 min-h-0">
+                                {wb.canvas}
+                                <section className="split-main scroll-y thin-scroll relative bg-slate-50 p-2 sm:p-3 flex flex-col" aria-label="Laboratorio interactivo">
+                                    <div className="absolute inset-0 opacity-[0.05] pointer-events-none bg-[radial-gradient(#0f172a_1.5px,transparent_1.5px)] [background-size:20px_20px]" />
+                                    <Scene key={ex.id + '-' + sceneKey} ex={ex} step={step} say={say} />
+                                </section>
+                                <aside className="split-side flex flex-col gap-2 p-2 sm:p-3 bg-gradient-to-b from-[#f5e1ff] to-[#d9c2ff] text-slate-800">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-widest text-[#7c3aed]">Resolución paso a paso</span>
+                                        <div className="flex gap-1" aria-hidden="true">{steps.map((_, i) => <span key={i} className={`h-2.5 rounded-full transition-all ${i <= step ? 'bg-[#ff2e93] w-5' : 'bg-white w-2.5'}`} />)}</div>
+                                    </div>
+                                    <div ref={boardRef} className="relative scroll-y thin-scroll flex-1 min-h-0 flex flex-col gap-1.5 pr-0.5">
+                                        {steps.slice(0, step + 1).map((s, i) => <StepItem key={ex.id + '-' + i} s={s} i={i} current={i === step} total={steps.length} />)}
+                                    </div>
+                                    <RobotSays text={text} step={step} maxSteps={last} highlight={!!msg} />
+                                    <div className="flex gap-1.5 items-stretch">
+                                        <BigBtn kind="violet" onClick={prev} disabled={step === 0} className="px-3" title="Paso anterior"><ChevronLeft size={20} /><span className="hidden min-[420px]:inline">Anterior</span></BigBtn>
+                                        <div className="shrink-0 min-w-[3.2rem] rounded-2xl bg-[#7c3aed] text-white font-black flex items-center justify-center text-sm px-1.5">{step + 1}/{steps.length}</div>
+                                        <BigBtn kind={step === last ? 'ok' : 'hot'} onClick={next} className="flex-1 min-w-0">
+                                            <span className="truncate">{step < last ? '¡Siguiente paso!' : idx < EXERCISES.length - 1 ? `¡Problema ${ex.id + 1}!` : '¡Terminé los 7!'}</span><ChevronRight size={20} />
+                                        </BigBtn>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        <BigBtn kind="lime" small onClick={() => go(last)} disabled={step === last}>👁️ Ver todo</BigBtn>
+                                        <BigBtn kind="light" small onClick={reset}>↺ Reiniciar</BigBtn>
+                                    </div>
+                                </aside>
+                            </div>
+                        </div>
+                    </main>
+                    <footer className="hide-short text-center text-[11px] font-bold text-white/45 flex items-center justify-center gap-1.5"><Rocket size={12} /> TuProfe20 Lab · Usa ← → para avanzar · Esc vuelve a «Usar»</footer>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 10. PORTADA
+        // =========================================================================
+
+        const CoverDie = ({ shift = 0, tone = 'mag' }) => {
+            const [r, setR] = useState({ v: 1 + (shift % 6), nonce: 0 });
+            useEffect(() => { const id = setInterval(() => setR(o => ({ v: 1 + rnd(6), nonce: o.nonce + 1 })), 2600 + shift); return () => clearInterval(id); }, []);
+            return <Die3D v={r.v} nonce={r.nonce} tone={tone} size="min(56cqw, 60cqh)" />;
+        };
+        const Cover = ({ start, done, muted, toggleMute }) => (
+            <div className="relative z-10 screen-min flex flex-col safe-x safe-t safe-b">
+                <div className="flex justify-end"><MuteBtn muted={muted} onClick={toggleMute} /></div>
+                <div className="flex-1 w-full max-w-[110rem] mx-auto flex flex-col items-center gap-3 sm:gap-4 pb-4">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border-2 border-yellow-300/70 backdrop-blur-md font-black text-[#ffe600] text-sm sm:text-base"><Rocket size={18} /> TuProfe20 Lab</div>
+                    <h1 className="text-center font-black uppercase tracking-tight leading-[0.95] text-[2.1rem] min-[420px]:text-5xl sm:text-6xl lg:text-7xl">
+                        <span className="neon-text-big">Posibilidades II</span>
+                    </h1>
+                    <p className="text-center text-white/85 font-extrabold text-sm sm:text-lg">Dados · urnas · monedas · 7 problemas resueltos paso a paso</p>
+                    <div className="flex items-center justify-center gap-3 h-[7.5rem] sm:h-[9rem] w-full max-w-md"><div className="h-full w-1/3"><CoverDie /></div><div className="h-full w-1/3"><CoverDie shift={1100} tone="cyan" /></div><div className="h-full w-1/3"><CoverDie shift={600} tone="lime" /></div></div>
+                    <div className="w-full max-w-2xl"><RobotSays text={R`¡Hola! Hoy resolvemos **7 problemas de probabilidad** (primaria). Lanza **dados 3D**, saca **bolas de una urna transparente** y lanza **dos monedas**. Cada paso **ilumina el gráfico** y se explica al lado. Al final, **escribe tu respuesta** como fracción. 🚀`} step={1} maxSteps={3} className="[&_.bg-white]:text-left" /></div>
+                    <div className="w-full max-w-2xl rounded-2xl border-[3px] border-[#ffe600]/70 bg-white/10 backdrop-blur-md px-3 py-2 text-center text-white font-extrabold text-sm sm:text-base leading-snug">📌 <span className="text-[#ffe600]">Recordemos:</span> «Una probabilidad es el cálculo matemático que establece todas las posibilidades que existen de que ocurra un suceso que depende del azar.»</div>
+                    <BigBtn kind="hot" onClick={() => start(0)} className="text-lg sm:text-xl px-8 shadow-[0_0_24px_rgba(255,46,147,0.6)]">🚀 ¡Empezar con el problema 1!</BigBtn>
+                    <div className="w-full grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-1">
+                        {EXERCISES.map((e, i) => (
+                            <button key={e.id} onClick={() => start(i)} className="group relative text-left rounded-[1.4rem] border-[3px] border-white/25 bg-white/10 backdrop-blur-md p-2.5 sm:p-3 hover:border-yellow-300 hover:-translate-y-1 active:scale-[0.98] transition-all overflow-hidden flex flex-col gap-1.5">
+                                <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ background: `linear-gradient(135deg, ${e.color}, transparent 70%)` }} />
+                                <div className="relative flex items-center gap-2">
+                                    <span className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg text-[#0a0322]" style={{ background: e.color, boxShadow: `0 0 14px ${e.color}` }}>{e.id}</span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="font-black text-white text-sm sm:text-base leading-tight">{e.emoji} {e.short}</div>
+                                        <div className="text-[11px] sm:text-xs font-bold text-white/65">{e.tag}</div>
+                                    </div>
+                                    {done.includes(e.id) && <span className="shrink-0 w-7 h-7 rounded-full bg-[#c6ff00] text-[#0a0322] font-black flex items-center justify-center text-sm">✓</span>}
+                                </div>
+                                <div className="relative rounded-xl bg-white/95 px-2 py-1 m-card text-center overflow-hidden"><Tex tex={e.preview} /></div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <footer className="text-center text-[11px] sm:text-xs font-bold text-white/45">Resuelve problemas de gestión de datos e incertidumbre · Posibilidades II · Simulación TuProfe20 Lab</footer>
+            </div>
+        );
+
+        // =========================================================================
+        // 11. APP
+        // =========================================================================
+        const App = () => {
+            const [view, setView] = useState('cover');
+            const [idx, setIdx] = useState(0);
+            const [muted, setMuted] = useState(false);
+            const [done, setDone] = useState(() => { try { return JSON.parse(localStorage.getItem('tp20_posibilidades_ii_done') || '[]'); } catch (e) { return []; } });
+            const markDone = useCallback((id) => setDone(d => { if (d.includes(id)) return d; const n = [...d, id]; try { localStorage.setItem('tp20_posibilidades_ii_done', JSON.stringify(n)); } catch (e) {} return n; }), []);
+            useEffect(() => {
+                const h = () => { AudioController.init(); AudioController.startBGM(); };
+                window.addEventListener('pointerdown', h, { once: true });
+                return () => window.removeEventListener('pointerdown', h);
+            }, []);
+            const toggleMute = () => { AudioController.init(); setMuted(AudioController.toggleMute()); };
+            const start = (i) => { AudioController.init(); AudioController.startBGM(); sfx('swoosh'); setIdx(i); setView('lab'); window.scrollTo(0, 0); };
+            const pick = (i) => { setIdx(i); window.scrollTo(0, 0); };
+            return (
+                <div className="app-bg relative screen-min overflow-x-hidden font-['Nunito']">
+                    <FloatingBackground />
+                    {view === 'cover'
+                        ? <Cover start={start} done={done} muted={muted} toggleMute={toggleMute} />
+                        : <Lab key={idx} idx={idx} setIdx={pick} done={done} markDone={markDone} muted={muted} toggleMute={toggleMute} goHome={() => { setView('cover'); window.scrollTo(0, 0); }} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+    </script>
+</body>
+</html>
